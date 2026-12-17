@@ -1,0 +1,92 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, readingTime, formatDate, type Post } from '../../lib/blog';
+
+export const getStaticPaths = (async () => {
+	const posts = await getPosts();
+	// posts are newest-first: "newer" is the previous index, "older" the next.
+	return posts.map((post, i) => ({
+		params: { id: post.id },
+		props: { post, newer: posts[i - 1], older: posts[i + 1] },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	post: Post;
+	newer?: Post;
+	older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, date, updated, tags, draft } = post.data;
+const { Content } = await render(post);
+---
+
+<Layout title={title} description={description}>
+	<a href="/blog" class="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-fg">
+		<Icon name="arrow-up-right" size={14} class="-rotate-135" /> All posts
+	</a>
+
+	<header class="mt-8">
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
+			{draft && <span class="rounded bg-accent/15 px-1.5 py-0.5 font-medium text-accent-ink">DRAFT</span>}
+			<time datetime={date.toISOString()}>{formatDate(date)}</time>
+			<span aria-hidden="true">·</span>
+			<span>{readingTime(post)}</span>
+			{
+				updated && (
+					<>
+						<span aria-hidden="true">·</span>
+						<span>
+							Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
+						</span>
+					</>
+				)
+			}
+		</div>
+		<h1 class="mt-3 font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">{title}</h1>
+		<p class="mt-4 text-lg text-muted">{description}</p>
+		{
+			tags.length > 0 && (
+				<ul class="mt-5 flex flex-wrap gap-2" aria-label="Tags">
+					{tags.map((t) => (
+						<li class="rounded-full border border-line bg-card px-2.5 py-0.5 font-mono text-xs text-muted">#{t}</li>
+					))}
+				</ul>
+			)
+		}
+	</header>
+
+	<article
+		class="prose mt-12 max-w-none prose-neutral dark:prose-invert prose-headings:font-display prose-headings:tracking-tight prose-a:text-accent-ink prose-a:decoration-accent/40 prose-a:underline-offset-4 prose-blockquote:border-accent prose-code:font-mono prose-code:before:content-none prose-code:after:content-none prose-pre:border prose-pre:border-line"
+	>
+		<Content />
+	</article>
+
+	{
+		(newer || older) && (
+			<nav aria-label="More posts" class="mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+				{older ? (
+					<a href={`/blog/${older.id}`} class="group rounded-2xl border border-line bg-card p-5 transition-colors hover:border-fg/25">
+						<span class="font-mono text-xs text-muted">← Older</span>
+						<span class="mt-1 block font-display font-bold group-hover:text-accent-ink">{older.data.title}</span>
+					</a>
+				) : (
+					<span />
+				)}
+				{newer && (
+					<a
+						href={`/blog/${newer.id}`}
+						class="group rounded-2xl border border-line bg-card p-5 text-right transition-colors hover:border-fg/25"
+					>
+						<span class="font-mono text-xs text-muted">Newer →</span>
+						<span class="mt-1 block font-display font-bold group-hover:text-accent-ink">{newer.data.title}</span>
+					</a>
+				)}
+			</nav>
+		)
+	}
+</Layout>

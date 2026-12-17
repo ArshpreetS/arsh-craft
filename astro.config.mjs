@@ -13,5 +13,10 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [sitemap()]
+  integrations: [sitemap()],
+
+  markdown: {
+    // Dual themes: CSS in global.css switches them with the .dark class.
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } }
+  }
 });

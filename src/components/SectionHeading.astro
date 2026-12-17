@@ -1,15 +1,23 @@
 ---
+// Section numbers come from a CSS counter on <main>, so they stay sequential
+// even when a section hides itself (no posts yet, no testimonials, etc).
 interface Props {
-	index: string;
 	title: string;
 	id?: string;
 }
-const { index, title, id } = Astro.props;
+const { title, id } = Astro.props;
 ---
 
 <div class="mb-8 flex items-baseline gap-3">
-	<span class="font-mono text-xs text-accent-ink" aria-hidden="true">{index}</span>
+	<span class="section-index font-mono text-xs text-accent-ink" aria-hidden="true"></span>
 	<h2 id={id} class="font-display text-3xl font-bold tracking-tight">{title}</h2>
 	<span class="h-px flex-1 self-center bg-line" aria-hidden="true"></span>
 	<slot />
 </div>
+
+<style>
+	.section-index::before {
+		counter-increment: section;
+		content: counter(section, decimal-leading-zero);
+	}
+</style>

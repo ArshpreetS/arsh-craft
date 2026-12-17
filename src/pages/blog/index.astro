@@ -1,0 +1,49 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PostList from '../../components/PostList.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts } from '../../lib/blog';
+
+const posts = await getPosts();
+---
+
+<Layout title="Blog" description="Notes on building, breaking and fixing things on the web.">
+	<header class="flex flex-wrap items-end justify-between gap-4">
+		<div>
+			<p class="font-mono text-xs tracking-[0.25em] text-muted uppercase">Blog</p>
+			<h1 class="mt-2 font-display text-5xl font-bold tracking-tight">Notes & write-ups</h1>
+			<p class="mt-4 max-w-xl text-lg text-muted">What I learn while building, breaking and fixing things.</p>
+		</div>
+		<a
+			href="/rss.xml"
+			class="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:text-fg"
+		>
+			<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+				><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg
+			>
+			RSS
+		</a>
+	</header>
+
+	<div class="mt-12">
+		{
+			posts.length > 0 ? (
+				<PostList posts={posts} />
+			) : (
+				<div class="rounded-2xl border border-dashed border-line p-10 text-center">
+					<p class="font-display text-xl font-bold">First post is in the oven.</p>
+					<p class="mt-2 text-muted">
+						Subscribe to the{' '}
+						<a href="/rss.xml" class="text-accent-ink underline decoration-accent/40 underline-offset-4">
+							RSS feed
+						</a>{' '}
+						to catch it when it lands.
+					</p>
+					<a href="/" class="mt-6 inline-flex items-center gap-1.5 font-mono text-xs text-muted hover:text-fg">
+						<Icon name="arrow-up-right" size={14} class="-rotate-135" /> Back home
+					</a>
+				</div>
+			)
+		}
+	</div>
+</Layout>

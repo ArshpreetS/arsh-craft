@@ -144,6 +144,11 @@ export const shelf: { group: string; items: ShelfItem[] }[] = [
 	{ group: 'Movies & shows', items: [] },
 ];
 
+// Testimonials. The section is hidden while this list is empty.
+// Only add real quotes from real people, with a link to where they said it.
+export type Testimonial = { quote: string; name: string; role?: string; href?: string };
+export const testimonials: Testimonial[] = [];
+
 // "More" cards on the home page.
 export const more = [
 	{ title: 'Uses', description: 'My editor, terminal, hardware and the apps I reach for daily.', href: '/uses' },

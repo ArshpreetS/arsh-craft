@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+import { formatDate, readingTime, type Post } from '../lib/blog';
+
+interface Props {
+	posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+<ul class="posts divide-y divide-line border-y border-line">
+	{
+		posts.map((post) => (
+			<li>
+				<a href={`/blog/${post.id}`} class="post group grid gap-1 py-5 sm:grid-cols-[7.5rem_1fr_auto] sm:items-baseline sm:gap-6">
+					<time datetime={post.data.date.toISOString()} class="font-mono text-xs text-muted">
+						{formatDate(post.data.date)}
+					</time>
+					<span>
+						<span class="block font-display text-xl font-bold tracking-tight transition-colors group-hover:text-accent-ink">
+							{post.data.draft && (
+								<span class="mr-2 rounded bg-accent/15 px-1.5 py-0.5 align-middle font-mono text-[10px] font-medium text-accent-ink">
+									DRAFT
+								</span>
+							)}
+							{post.data.title}
+						</span>
+						<span class="mt-1 block text-muted">{post.data.description}</span>
+					</span>
+					<span class="hidden items-center gap-1 font-mono text-xs whitespace-nowrap text-muted sm:flex">
+						{readingTime(post)}
+						<Icon
+							name="arrow-up-right"
+							size={14}
+							class="-translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100"
+						/>
+					</span>
+				</a>
+			</li>
+		))
+	}
+</ul>

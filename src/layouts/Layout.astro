@@ -65,7 +65,7 @@ const ogImage = new URL(image, Astro.site ?? site.url);
 			class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-md focus:bg-fg focus:px-3 focus:py-2 focus:text-bg"
 			>Skip to content</a
 		>
-		<main id="main" class="mx-auto max-w-3xl px-6 pt-16 sm:pt-24">
+		<main id="main" class="mx-auto max-w-3xl px-6 pt-16 [counter-reset:section] sm:pt-24">
 			<slot />
 		</main>
 		<Footer />

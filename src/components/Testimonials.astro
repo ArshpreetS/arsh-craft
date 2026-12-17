@@ -1,0 +1,101 @@
+---
+// Renders nothing until site.ts has testimonials. With 6+, they scroll in two rows
+// moving in opposite directions; with fewer, they sit in a static grid.
+import SectionHeading from './SectionHeading.astro';
+import { testimonials, type Testimonial } from '../data/site';
+
+const scroll = testimonials.length >= 6;
+const half = Math.ceil(testimonials.length / 2);
+const rows: Testimonial[][] = scroll ? [testimonials.slice(0, half), testimonials.slice(half)] : [testimonials];
+const initials = (n: string) =>
+	n
+		.split(/\s+/)
+		.map((p) => p[0])
+		.slice(0, 2)
+		.join('')
+		.toUpperCase();
+---
+
+{
+	testimonials.length > 0 && (
+		<section aria-labelledby="testimonials" class="mt-24">
+			<SectionHeading title="Kind words" id="testimonials" />
+			<div class:list={['space-y-4', scroll && 'tm-scroll']}>
+				{rows.map((row, r) => (
+					<div class:list={[scroll ? 'tm-row' : 'grid gap-4 sm:grid-cols-2']}>
+						{(scroll ? [0, 1] : [0]).map((copy) => (
+							<ul
+								class:list={[scroll ? 'tm-track flex shrink-0 gap-4 pr-4' : 'contents', r === 1 && 'tm-reverse']}
+								aria-hidden={copy === 1 ? 'true' : undefined}
+							>
+								{row.map((t) => {
+									const Tag = t.href ? 'a' : 'div';
+									return (
+										<li class:list={[scroll && 'w-80 shrink-0']}>
+											<Tag
+												href={t.href}
+												target={t.href ? '_blank' : undefined}
+												rel={t.href ? 'noopener' : undefined}
+												tabindex={copy === 1 ? -1 : undefined}
+												class="flex h-full flex-col justify-between gap-5 rounded-2xl border border-line bg-card p-5 transition-colors hover:border-fg/25"
+											>
+												<p class="text-fg">“{t.quote}”</p>
+												<span class="flex items-center gap-3">
+													<span
+														class="grid size-9 place-items-center rounded-full bg-accent/15 font-mono text-xs font-bold text-accent-ink"
+														aria-hidden="true"
+													>
+														{initials(t.name)}
+													</span>
+													<span class="text-sm">
+														<span class="block font-medium">{t.name}</span>
+														{t.role && <span class="block text-muted">{t.role}</span>}
+													</span>
+												</span>
+											</Tag>
+										</li>
+									);
+								})}
+							</ul>
+						))}
+					</div>
+				))}
+			</div>
+		</section>
+	)
+}
+
+<style>
+	.tm-row {
+		display: flex;
+		overflow: hidden;
+		mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+	}
+	.tm-track {
+		animation: tm 60s linear infinite;
+	}
+	.tm-reverse {
+		animation-direction: reverse;
+	}
+	.tm-row:hover .tm-track {
+		animation-play-state: paused;
+	}
+	@keyframes tm {
+		to {
+			transform: translateX(-100%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.tm-row {
+			flex-wrap: wrap;
+			mask-image: none;
+		}
+		.tm-track {
+			animation: none;
+			flex-wrap: wrap;
+		}
+		.tm-track[aria-hidden] {
+			display: none;
+		}
+	}
+</style>

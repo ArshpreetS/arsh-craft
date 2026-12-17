@@ -81,3 +81,18 @@
 		scroll-behavior: auto !important;
 	}
 }
+
+/* Shiki dual-theme code blocks: light by default, dark colours under .dark */
+.dark .astro-code,
+.dark .astro-code span {
+	color: var(--shiki-dark) !important;
+	background-color: var(--shiki-dark-bg) !important;
+	font-style: var(--shiki-dark-font-style) !important;
+	font-weight: var(--shiki-dark-font-weight) !important;
+}
+
+/* Typography plugin adds curly quotes to blockquotes; we don't want them. */
+.prose blockquote p::before,
+.prose blockquote p::after {
+	content: none;
+}
