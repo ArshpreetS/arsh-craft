@@ -1,0 +1,155 @@
+---
+// Site-wide effects: cursor dot, scroll progress bar, optional click sounds.
+// Elements persist across client-side navigation; listeners bind once per page load.
+---
+
+<div class="scroll-progress" aria-hidden="true" transition:persist="scroll-progress"></div>
+<div class="cursor-dot" aria-hidden="true" transition:persist="cursor-dot"></div>
+
+<style is:global>
+	.scroll-progress {
+		position: fixed;
+		inset: 0 0 auto 0;
+		height: 2px;
+		z-index: 70;
+		background: var(--accent);
+		transform-origin: 0 50%;
+		transform: scaleX(0);
+		pointer-events: none;
+	}
+	.cursor-dot {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 12px;
+		height: 12px;
+		margin: -6px 0 0 -6px;
+		border-radius: 9999px;
+		background: #fff;
+		mix-blend-mode: difference;
+		pointer-events: none;
+		z-index: 80;
+		opacity: 0;
+		transition:
+			width 180ms ease,
+			height 180ms ease,
+			margin 180ms ease,
+			opacity 200ms ease;
+	}
+	.cursor-dot.on {
+		opacity: 1;
+	}
+	.cursor-dot.big {
+		width: 36px;
+		height: 36px;
+		margin: -18px 0 0 -18px;
+	}
+	.cursor-dot.down {
+		width: 8px;
+		height: 8px;
+		margin: -4px 0 0 -4px;
+	}
+</style>
+
+<script>
+	// ---- Scroll progress ---------------------------------------------------
+	let progressBound = false;
+	function initProgress() {
+		if (progressBound) return;
+		progressBound = true;
+		const bar = document.querySelector<HTMLElement>('.scroll-progress')!;
+		let queued = false;
+		const update = () => {
+			queued = false;
+			const max = document.documentElement.scrollHeight - innerHeight;
+			bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+		};
+		addEventListener('scroll', () => {
+			if (!queued) (queued = true), requestAnimationFrame(update);
+		}, { passive: true });
+		addEventListener('resize', update);
+		document.addEventListener('astro:page-load', update);
+		update();
+	}
+
+	// ---- Cursor dot ---------------------------------------------------------
+	let cursorBound = false;
+	function initCursor() {
+		if (cursorBound) return;
+		const fine = matchMedia('(pointer: fine)');
+		if (!fine.matches) return;
+		cursorBound = true;
+		const dot = document.querySelector<HTMLElement>('.cursor-dot')!;
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let x = -100, y = -100, tx = -100, ty = -100, running = false;
+
+		const loop = () => {
+			x += (tx - x) * (reduce ? 1 : 0.28);
+			y += (ty - y) * (reduce ? 1 : 0.28);
+			dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+			if (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) requestAnimationFrame(loop);
+			else running = false;
+		};
+		addEventListener('pointermove', (e) => {
+			if (e.pointerType !== 'mouse') return;
+			tx = e.clientX;
+			ty = e.clientY;
+			if (!dot.classList.contains('on')) (x = tx), (y = ty), dot.classList.add('on');
+			const t = e.target as Element | null;
+			dot.classList.toggle('big', !!t?.closest('a, button, [role="button"], summary, label, input, select, textarea'));
+			if (!running) (running = true), requestAnimationFrame(loop);
+		}, { passive: true });
+		document.addEventListener('pointerleave', () => dot.classList.remove('on'));
+		addEventListener('blur', () => dot.classList.remove('on'));
+		addEventListener('pointerdown', () => dot.classList.add('down'));
+		addEventListener('pointerup', () => dot.classList.remove('down'));
+	}
+
+	// ---- Click sounds (off by default; toggled by [data-sound-toggle]) -----
+	let ctx: AudioContext | undefined;
+	const soundOn = () => localStorage.getItem('sound') === 'on';
+	function tick(pitch = 1) {
+		if (!soundOn()) return;
+		ctx ??= new AudioContext();
+		const t = ctx.currentTime;
+		const osc = ctx.createOscillator();
+		const gain = ctx.createGain();
+		osc.type = 'triangle';
+		osc.frequency.setValueAtTime(900 * pitch, t);
+		osc.frequency.exponentialRampToValueAtTime(320 * pitch, t + 0.05);
+		gain.gain.setValueAtTime(0.0001, t);
+		gain.gain.exponentialRampToValueAtTime(0.08, t + 0.005);
+		gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+		osc.connect(gain).connect(ctx.destination);
+		osc.start(t);
+		osc.stop(t + 0.08);
+	}
+	(window as any).__tick = tick;
+
+	let soundBound = false;
+	function initSound() {
+		// Sync every toggle on the current page with the saved preference.
+		for (const b of document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]')) {
+			b.setAttribute('aria-pressed', String(soundOn()));
+			if (b.dataset.bound) continue;
+			b.dataset.bound = '1';
+			b.addEventListener('click', () => {
+				localStorage.setItem('sound', soundOn() ? 'off' : 'on');
+				b.setAttribute('aria-pressed', String(soundOn()));
+				tick(1.3);
+			});
+		}
+		if (soundBound) return;
+		soundBound = true;
+		document.addEventListener('click', (e) => {
+			const el = (e.target as Element).closest('a, button, [role="button"], summary');
+			if (el && !el.hasAttribute('data-sound-toggle')) tick();
+		});
+	}
+
+	document.addEventListener('astro:page-load', () => {
+		initProgress();
+		initCursor();
+		initSound();
+	});
+</script>

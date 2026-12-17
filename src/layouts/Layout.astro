@@ -9,6 +9,7 @@ import { ClientRouter } from 'astro:transitions';
 import Dock from '../components/Dock.astro';
 import Footer from '../components/Footer.astro';
 import Duck from '../components/Duck.astro';
+import Effects from '../components/Effects.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -90,5 +91,6 @@ const ogImage = new URL(image, Astro.site ?? site.url);
 		<Footer />
 		<Dock />
 		<Duck />
+		<Effects />
 	</body>
 </html>

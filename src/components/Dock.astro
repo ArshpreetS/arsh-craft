@@ -96,9 +96,28 @@ const isActive = (href: string) =>
 		if (!dock || dock.dataset.bound) return;
 		dock.dataset.bound = '1';
 
-		dock.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-			const dark = document.documentElement.classList.toggle('dark');
-			localStorage.setItem('theme', dark ? 'dark' : 'light');
+		// Theme switch: the new theme grows as a circle from the toggle button.
+		// Scoped to html.theme-vt so page-navigation view transitions are untouched.
+		dock.querySelector<HTMLElement>('[data-theme-toggle]')?.addEventListener('click', (e) => {
+			const html = document.documentElement;
+			const apply = () => {
+				const dark = html.classList.toggle('dark');
+				localStorage.setItem('theme', dark ? 'dark' : 'light');
+			};
+			if (!('startViewTransition' in document) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				apply();
+				return;
+			}
+			const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+			const x = r.left + r.width / 2;
+			const y = r.top + r.height / 2;
+			const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+			html.style.setProperty('--vt-x', `${x}px`);
+			html.style.setProperty('--vt-y', `${y}px`);
+			html.style.setProperty('--vt-r', `${radius}px`);
+			html.classList.add('theme-vt');
+			const t = document.startViewTransition(apply);
+			t.finished.finally(() => html.classList.remove('theme-vt'));
 		});
 
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
