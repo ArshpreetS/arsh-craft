@@ -7,10 +7,10 @@ export const site = {
 	handle: 'ArshpreetS',
 	// Hero visuals. Leave empty to use the built-in abstract banner and the initials avatar.
 	// Drop files in public/ and set e.g. banner: '/banner.jpg', avatar: '/avatar.jpg'.
-	banner: '',
-	avatar: '',
-	// Handwritten note pointing at the avatar (desktop only).
-	heroNote: "that's me!",
+	banner: '/banner.gif',
+	avatar: '/avatar.jpg',
+	// Handwritten note pointing at the avatar (desktop only); links to your email.
+	heroNote: 'Hire me',
 	tagline: 'Full-stack engineer. Here to enjoy building and breaking stuff.',
 	description:
 		'Arshpreet Singh is a full-stack engineer in Delhi, India, building products at Alphanso.AI.',
