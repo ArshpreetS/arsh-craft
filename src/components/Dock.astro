@@ -1,0 +1,125 @@
+---
+// Floating bottom navigation. Icons magnify toward the cursor (macOS-dock style),
+// show a tooltip on hover/focus, and mark the current page.
+import Icon from './Icon.astro';
+import { nav } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+	href === '/' ? path === '/' : href.startsWith('/') && path.startsWith(href);
+---
+
+<nav
+	aria-label="Main"
+	class="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 pointer-events-none"
+>
+	<ul
+		data-dock
+		class="pointer-events-auto flex items-end gap-1.5 rounded-full border border-line bg-card/80 p-1.5 shadow-lg shadow-black/5 backdrop-blur-md dark:shadow-black/40"
+	>
+		{
+			nav.map((item) => {
+				const external = !item.href.startsWith('/') || item.href.endsWith('.pdf');
+				return (
+					<li>
+						<a
+							href={item.href}
+							aria-label={item.label}
+							aria-current={isActive(item.href) ? 'page' : undefined}
+							data-dock-item
+							data-label={item.label}
+							target={item.href.endsWith('.pdf') ? '_blank' : undefined}
+							rel={external ? 'noopener' : undefined}
+							class="dock-item group relative grid size-10 place-items-center rounded-full border border-line bg-bg text-muted transition-colors hover:text-fg aria-[current=page]:text-accent aria-[current=page]:border-accent/60"
+						>
+							<Icon name={item.icon} />
+							<span class="dock-tip" aria-hidden="true">{item.label}</span>
+						</a>
+					</li>
+				);
+			})
+		}
+		<li aria-hidden="true" class="mx-0.5 h-6 w-px self-center bg-line"></li>
+		<li>
+			<button
+				type="button"
+				data-dock-item
+				data-theme-toggle
+				aria-label="Toggle dark mode"
+				class="dock-item group relative grid size-10 place-items-center rounded-full border border-line bg-bg text-muted transition-colors hover:text-fg"
+			>
+				<Icon name="moon" class="dark:hidden" />
+				<Icon name="sun" class="hidden dark:block" />
+				<span class="dock-tip" aria-hidden="true">Theme</span>
+			</button>
+		</li>
+	</ul>
+</nav>
+
+<style>
+	.dock-item {
+		transform-origin: 50% 100%;
+		transition:
+			transform 140ms ease-out,
+			color 150ms,
+			border-color 150ms;
+		will-change: transform;
+	}
+	.dock-tip {
+		position: absolute;
+		bottom: calc(100% + 10px);
+		left: 50%;
+		translate: -50% 4px;
+		padding: 3px 8px;
+		border-radius: 6px;
+		background: var(--fg);
+		color: var(--bg);
+		font: 500 11px/1.4 var(--font-mono);
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			opacity 120ms,
+			translate 120ms;
+	}
+	.dock-item:hover .dock-tip,
+	.dock-item:focus-visible .dock-tip {
+		opacity: 1;
+		translate: -50% 0;
+	}
+</style>
+
+<script>
+	// Theme toggle and dock magnification. Re-bound after every client-side navigation.
+	function initDock() {
+		const dock = document.querySelector<HTMLElement>('[data-dock]');
+		if (!dock || dock.dataset.bound) return;
+		dock.dataset.bound = '1';
+
+		dock.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+			const dark = document.documentElement.classList.toggle('dark');
+			localStorage.setItem('theme', dark ? 'dark' : 'light');
+		});
+
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const fine = window.matchMedia('(pointer: fine)');
+		const items = [...dock.querySelectorAll<HTMLElement>('[data-dock-item]')];
+		const RANGE = 110; // px from cursor where magnification fades to zero
+		const MAX = 0.4; // extra scale at the cursor
+
+		dock.addEventListener('mousemove', (e) => {
+			if (reduce.matches || !fine.matches) return;
+			for (const el of items) {
+				const r = el.getBoundingClientRect();
+				const d = Math.abs(e.clientX - (r.left + r.width / 2));
+				const s = 1 + MAX * Math.max(0, 1 - d / RANGE);
+				el.style.transform = `scale(${s.toFixed(3)})`;
+			}
+		});
+		dock.addEventListener('mouseleave', () => {
+			for (const el of items) el.style.transform = '';
+		});
+	}
+
+	document.addEventListener('astro:page-load', initDock);
+</script>
