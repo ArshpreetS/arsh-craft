@@ -1,0 +1,89 @@
+---
+import * as icons from 'simple-icons';
+import SectionHeading from './SectionHeading.astro';
+import { stack } from '../data/site';
+
+type SimpleIcon = { path: string; hex: string; title: string };
+
+// Very dark brand colours (e.g. Rust #000) vanish in dark mode, so fall back to the text colour.
+const brand = (hex: string) => {
+	const n = parseInt(hex, 16);
+	const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+	return lum < 0.25 ? 'var(--fg)' : `#${hex}`;
+};
+
+const items = stack.map((s) => {
+	const icon = (icons as unknown as Record<string, SimpleIcon>)[s.icon];
+	return { label: s.label, path: icon?.path, color: icon ? brand(icon.hex) : 'var(--fg)' };
+});
+---
+
+<section aria-labelledby="stack" class="mt-20">
+	<SectionHeading index="02" title="Tech stack" id="stack" />
+	<div class="marquee group relative overflow-hidden">
+		{
+			[0, 1].map((copy) => (
+				<ul
+					class="marquee-track flex shrink-0 gap-3 pr-3"
+					aria-hidden={copy === 1 ? 'true' : undefined}
+					aria-label={copy === 0 ? 'Technologies I use' : undefined}
+				>
+					{items.map((t) => (
+						<li
+							class="chip flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-sm whitespace-nowrap text-muted transition-colors"
+							style={`--brand:${t.color}`}
+						>
+							{t.path && (
+								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">
+									<path d={t.path} />
+								</svg>
+							)}
+							{t.label}
+						</li>
+					))}
+				</ul>
+			))
+		}
+	</div>
+</section>
+
+<style>
+	.marquee {
+		display: flex;
+		mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+	}
+	.marquee-track {
+		animation: marquee 40s linear infinite;
+	}
+	.marquee:hover .marquee-track {
+		animation-play-state: paused;
+	}
+	@keyframes marquee {
+		to {
+			transform: translateX(-100%);
+		}
+	}
+	.chip svg {
+		transition: color 150ms;
+	}
+	.chip:hover {
+		color: var(--fg);
+		border-color: color-mix(in oklab, var(--brand) 50%, transparent);
+	}
+	.chip:hover svg {
+		color: var(--brand);
+	}
+	/* No motion: drop the duplicate and wrap the chips instead of scrolling. */
+	@media (prefers-reduced-motion: reduce) {
+		.marquee {
+			mask-image: none;
+		}
+		.marquee-track {
+			flex-wrap: wrap;
+			animation: none;
+		}
+		.marquee-track[aria-hidden] {
+			display: none;
+		}
+	}
+</style>

@@ -15,6 +15,66 @@ export const site = {
 	resume: '/resume.pdf', // TODO: add public/resume.pdf
 };
 
+// Hero: words that cycle after "I build".
+export const roles = ['full-stack apps', 'backend systems', 'web3 experiments', 'things that break'];
+
+// Current status pill in the hero.
+export const status = { text: 'Building at Alphanso.AI', href: 'https://alphanso.ai/' };
+
+// About section. Plain strings render as text; objects render as hover-card keywords
+// that pop up an image (and link, if href is set).
+// TODO: swap the placeholder images in public/hover/ for real ones (same file names, or edit `image`).
+// DRAFT copy, written from your GitHub profile. Rewrite in your own voice.
+export type Keyword = { text: string; image: string; alt: string; href?: string };
+export type Paragraph = (string | Keyword)[];
+
+export const about: Paragraph[] = [
+	[
+		"Hey, I'm ",
+		{ text: 'Arshpreet', image: '/hover/me.svg', alt: 'Photo of Arshpreet' },
+		'. I’m a full-stack engineer at ',
+		{
+			text: 'Alphanso.AI',
+			image: '/hover/alphanso.svg',
+			alt: 'A look at the product I work on at Alphanso.AI',
+			href: 'https://alphanso.ai/',
+		},
+		', based in ',
+		{ text: 'Delhi', image: '/hover/delhi.svg', alt: 'A street in Delhi' },
+		'. I like owning a feature end to end, from the database schema to the last pixel.',
+	],
+	[
+		'Lately I’ve been digging into web3 and blockchains, contributing to open source, and slowly winning my fight with frontend. Mostly I’m here to enjoy ',
+		{ text: 'building and breaking stuff', image: '/hover/breaking.svg', alt: 'Something mid-way through breaking' },
+		'.',
+	],
+	[
+		'Want the formal version? Grab my ',
+		{ text: 'resume', image: '/hover/resume.svg', alt: 'Preview of my resume', href: '/resume.pdf' },
+		'.',
+	],
+];
+
+// Tech stack marquee. Keys are simple-icons export names (https://simpleicons.org).
+// TODO: confirm this list. It is a guess from your public repos.
+export const stack: { label: string; icon: string }[] = [
+	{ label: 'TypeScript', icon: 'siTypescript' },
+	{ label: 'JavaScript', icon: 'siJavascript' },
+	{ label: 'React', icon: 'siReact' },
+	{ label: 'Node.js', icon: 'siNodedotjs' },
+	{ label: 'Python', icon: 'siPython' },
+	{ label: 'Go', icon: 'siGo' },
+	{ label: 'Rust', icon: 'siRust' },
+	{ label: 'PostgreSQL', icon: 'siPostgresql' },
+	{ label: 'Docker', icon: 'siDocker' },
+	{ label: 'Kubernetes', icon: 'siKubernetes' },
+	{ label: 'Solana', icon: 'siSolana' },
+	{ label: 'Astro', icon: 'siAstro' },
+	{ label: 'Tailwind CSS', icon: 'siTailwindcss' },
+	{ label: 'Git', icon: 'siGit' },
+	{ label: 'Linux', icon: 'siLinux' },
+];
+
 export type Social = { label: string; href: string; icon: IconName };
 
 export const socials: Social[] = [

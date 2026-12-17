@@ -1,0 +1,171 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { about, type Keyword } from '../data/site';
+
+const isKeyword = (p: string | Keyword): p is Keyword => typeof p !== 'string';
+const kwClass =
+	'kw inline font-medium text-fg underline decoration-dashed decoration-1 decoration-muted/60 underline-offset-4 transition-colors hover:decoration-accent focus-visible:decoration-accent';
+---
+
+<section aria-labelledby="about" class="mt-20">
+	<SectionHeading index="01" title="About" id="about" />
+	<div class="space-y-5 text-lg leading-relaxed text-muted">
+		{
+			about.map((para) => (
+				<p>
+					{para.map((part) =>
+						isKeyword(part) ? (
+							part.href ? (
+								<a
+									href={part.href}
+									target={part.href.startsWith('http') || part.href.endsWith('.pdf') ? '_blank' : undefined}
+									rel="noopener"
+									class={kwClass}
+									data-kw-image={part.image}
+									data-kw-alt={part.alt}
+								>
+									{part.text}
+								</a>
+							) : (
+								<span
+									role="button"
+									tabindex="0"
+									class={kwClass}
+									data-kw-image={part.image}
+									data-kw-alt={part.alt}
+								>
+									{part.text}
+								</span>
+							)
+						) : (
+							part
+						),
+					)}
+				</p>
+			))
+		}
+	</div>
+</section>
+
+<!-- One shared floating card, moved around by the script below. -->
+<div id="kw-card" class="pointer-events-none fixed top-0 left-0 z-40" aria-hidden="true">
+	<div class="kw-card-inner overflow-hidden rounded-2xl border-4 border-fg bg-card shadow-2xl shadow-black/25">
+		<img alt="" width="200" height="147" class="block h-[147px] w-[200px] object-cover" decoding="async" />
+	</div>
+</div>
+
+<style>
+	.kw {
+		cursor: pointer;
+	}
+	.kw-card-inner {
+		opacity: 0;
+		scale: 0.6;
+		rotate: var(--tilt, -4deg);
+		transition:
+			opacity 160ms ease,
+			scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+			rotate 200ms ease-out;
+	}
+	#kw-card.is-open .kw-card-inner {
+		opacity: 1;
+		scale: 1;
+	}
+</style>
+
+<script>
+	// Hover cards for About keywords.
+	// Mouse: card trails the cursor (eased) and tilts with horizontal speed.
+	// Keyboard: card shows above the focused word. Touch: tap a word to toggle.
+	// Images load on first use, not with the page.
+	function initKeywordCards() {
+		const card = document.getElementById('kw-card');
+		const img = card?.querySelector('img');
+		const inner = card?.querySelector<HTMLElement>('.kw-card-inner');
+		if (!card || !img || !inner || card.dataset.bound) return;
+		card.dataset.bound = '1';
+
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const W = 208,
+			H = 155,
+			GAP = 18;
+		let target = { x: 0, y: 0 };
+		let pos = { x: 0, y: 0 };
+		let lastX = 0;
+		let raf = 0;
+		let active: HTMLElement | null = null;
+
+		const clamp = (x: number, y: number) => ({
+			x: Math.min(Math.max(8, x), innerWidth - W - 8),
+			y: Math.min(Math.max(8, y), innerHeight - H - 8),
+		});
+		const place = (p: { x: number; y: number }) => {
+			card.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
+		};
+		const tick = () => {
+			pos.x += (target.x - pos.x) * 0.2;
+			pos.y += (target.y - pos.y) * 0.2;
+			const speed = target.x - lastX;
+			lastX = target.x;
+			if (!reduce) inner.style.setProperty('--tilt', `${Math.max(-12, Math.min(12, -4 + speed * 0.6))}deg`);
+			place(pos);
+			if (active) raf = requestAnimationFrame(tick);
+		};
+
+		const show = (el: HTMLElement, at: { x: number; y: number }) => {
+			const src = el.dataset.kwImage!;
+			if (img.getAttribute('src') !== src) img.src = src;
+			img.alt = el.dataset.kwAlt ?? '';
+			active = el;
+			target = clamp(at.x, at.y);
+			pos = { ...target };
+			lastX = target.x;
+			place(pos);
+			card.classList.add('is-open');
+			cancelAnimationFrame(raf);
+			if (!reduce) raf = requestAnimationFrame(tick);
+		};
+		const hide = () => {
+			active = null;
+			cancelAnimationFrame(raf);
+			card.classList.remove('is-open');
+		};
+		const aboveEl = (el: HTMLElement) => {
+			const r = el.getBoundingClientRect();
+			return { x: r.left + r.width / 2 - W / 2, y: r.top - H - GAP };
+		};
+
+		for (const el of document.querySelectorAll<HTMLElement>('[data-kw-image]')) {
+			el.addEventListener('pointerenter', (e) => {
+				if (e.pointerType === 'mouse') show(el, { x: e.clientX + GAP, y: e.clientY - H - GAP });
+			});
+			el.addEventListener('pointermove', (e) => {
+				if (e.pointerType !== 'mouse' || active !== el) return;
+				target = clamp(e.clientX + GAP, e.clientY - H - GAP);
+				if (reduce) place(target);
+			});
+			el.addEventListener('pointerleave', (e) => {
+				if (e.pointerType === 'mouse') hide();
+			});
+			el.addEventListener('focus', () => {
+				if (el.matches(':focus-visible')) show(el, aboveEl(el));
+			});
+			el.addEventListener('blur', hide);
+			// Non-link keywords: tap (touch) or Enter/Space toggles the card. Links just navigate.
+			if (el.tagName !== 'A') {
+				el.addEventListener('click', (e) => {
+					const type = (e as PointerEvent).pointerType;
+					if (type && type !== 'mouse') active === el ? hide() : show(el, aboveEl(el));
+				});
+				el.addEventListener('keydown', (e) => {
+					if (e.key !== 'Enter' && e.key !== ' ') return;
+					e.preventDefault();
+					active === el ? hide() : show(el, aboveEl(el));
+				});
+			}
+		}
+		addEventListener('scroll', () => active && !active.matches(':hover') && hide(), { passive: true });
+		document.addEventListener('keydown', (e) => e.key === 'Escape' && hide());
+	}
+	document.addEventListener('astro:page-load', initKeywordCards);
+</script>

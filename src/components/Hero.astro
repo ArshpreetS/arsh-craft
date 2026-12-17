@@ -1,0 +1,132 @@
+---
+import Icon from './Icon.astro';
+import { site, roles, status, socials } from '../data/site';
+
+const initials = site.name
+	.split(' ')
+	.map((p) => p[0])
+	.join('');
+---
+
+<section aria-labelledby="hero-name" class="pb-4">
+	<div class="flex items-center justify-between gap-4">
+		<!-- TODO: replace the monogram with a photo: <img src="/avatar.jpg" ...> -->
+		<div
+			class="grid size-20 place-items-center rounded-2xl bg-gradient-to-br from-accent to-orange-800 font-display text-3xl font-bold text-white shadow-lg shadow-accent/20 ring-4 ring-card"
+			aria-hidden="true"
+		>
+			{initials}
+		</div>
+		<a
+			href={status.href}
+			target="_blank"
+			rel="noopener"
+			class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm transition-colors hover:border-accent/50"
+		>
+			<span class="relative flex size-2">
+				<span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60"></span>
+				<span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+			</span>
+			{status.text}
+		</a>
+	</div>
+
+	<p class="mt-8 font-mono text-xs tracking-[0.25em] text-muted uppercase">{site.location}</p>
+	<h1 id="hero-name" class="mt-2 font-display text-5xl font-bold tracking-tight sm:text-6xl">
+		{site.name}
+	</h1>
+
+	<p class="mt-4 text-xl text-muted sm:text-2xl">
+		<span class="sr-only">I build {roles.join(', ')}.</span>
+		<span aria-hidden="true">
+			I build{' '}
+			<span class="role-slot relative inline-grid align-bottom text-fg">
+				{
+					roles.map((r, i) => (
+						<span class:list={['role col-start-1 row-start-1 whitespace-nowrap', { 'is-on': i === 0 }]}>
+							{r}
+						</span>
+					))
+				}
+			</span>
+		</span>
+	</p>
+
+	<div class="mt-8 flex flex-wrap items-center gap-3">
+		<a
+			href={`mailto:${site.email}`}
+			class="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5 active:translate-y-0"
+		>
+			Get in touch
+			<Icon name="arrow-up-right" size={16} class="transition-transform group-hover:rotate-45" />
+		</a>
+		<a
+			href={site.resume}
+			target="_blank"
+			class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
+		>
+			<Icon name="file" size={16} /> Resume
+		</a>
+		<ul class="ml-1 flex gap-1">
+			{
+				socials.map((s) => (
+					<li>
+						<a
+							href={s.href}
+							aria-label={s.label}
+							target={s.href.startsWith('http') ? '_blank' : undefined}
+							rel="noopener"
+							class="grid size-10 place-items-center rounded-full text-muted transition-all hover:-translate-y-0.5 hover:bg-accent hover:text-white"
+						>
+							<Icon name={s.icon} size={18} />
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<style>
+	/* All role words share one grid cell, so the slot is as wide as the longest word
+	   and the line never reflows when they swap. */
+	.role {
+		opacity: 0;
+		filter: blur(6px);
+		translate: 0 0.35em;
+		transition:
+			opacity 450ms ease,
+			filter 450ms ease,
+			translate 450ms ease;
+	}
+	.role.is-on {
+		opacity: 1;
+		filter: blur(0);
+		translate: 0 0;
+	}
+	.role.is-off {
+		translate: 0 -0.35em;
+	}
+</style>
+
+<script>
+	function initRoles() {
+		const slot = document.querySelector('.role-slot');
+		if (!slot || (slot as HTMLElement).dataset.bound) return;
+		(slot as HTMLElement).dataset.bound = '1';
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		const words = [...slot.querySelectorAll<HTMLElement>('.role')];
+		let i = 0;
+		const timer = setInterval(() => {
+			if (!slot.isConnected) return clearInterval(timer);
+			const prev = words[i];
+			i = (i + 1) % words.length;
+			prev.classList.replace('is-on', 'is-off');
+			words[i].classList.remove('is-off');
+			words[i].classList.add('is-on');
+			setTimeout(() => prev.classList.remove('is-off'), 460);
+		}, 2600);
+	}
+	document.addEventListener('astro:page-load', initRoles);
+</script>
