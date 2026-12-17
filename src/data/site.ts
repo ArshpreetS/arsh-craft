@@ -11,6 +11,9 @@ export const site = {
 	avatar: '/avatar.jpg',
 	// Handwritten note pointing at the avatar (desktop only); links to your email.
 	heroNote: 'Hire me',
+	// Music widget: your ListenBrainz username (listens are public, no API key needed).
+	// Scrobble YouTube Music to ListenBrainz with Web Scrobbler (desktop) or Pano Scrobbler (Android).
+	listenbrainz: 'chiefash',
 	tagline: 'Full-stack engineer. Here to enjoy building and breaking stuff.',
 	description:
 		'Arshpreet Singh is a full-stack engineer in Delhi, India, building products at Alphanso.AI.',

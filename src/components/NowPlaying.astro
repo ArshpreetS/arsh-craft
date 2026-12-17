@@ -1,26 +1,44 @@
 ---
-// "Now playing / Last played" card fed by /api/now-playing (Last.fm). Hidden until
-// real data arrives, so it never shows placeholder music. See api/now-playing.ts.
+// "Now playing / Last played" card from ListenBrainz (public API, no key, CORS-enabled),
+// fetched in the browser. Renders nothing until site.listenbrainz is set, and stays
+// hidden until a real listen comes back, so it never shows placeholder music.
 import { brandIcon } from '../lib/brand-icons';
+import { site } from '../data/site';
 const yt = brandIcon('siYoutubemusic');
+const user = site.listenbrainz;
 ---
 
-<a class="np group mt-8 hidden max-w-sm items-center gap-3" target="_blank" rel="noopener" data-now-playing aria-live="polite">
-	<span class="relative size-12 shrink-0 overflow-hidden rounded-lg bg-[#ff0000] shadow-sm">
-		<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true" class="np-fallback absolute inset-0 m-auto">
-			<path d={yt.path}></path>
-		</svg>
-		<img alt="" class="np-art absolute inset-0 hidden size-full object-cover" width="48" height="48" />
-	</span>
-	<span class="min-w-0 leading-tight">
-		<span class="flex items-center gap-1.5 text-xs text-muted">
-			<span class="np-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-			<span class="np-label">Last played</span>
-		</span>
-		<span class="np-title block truncate font-medium transition-colors group-hover:text-accent-ink"></span>
-		<span class="np-artist block truncate text-sm text-muted"></span>
-	</span>
-</a>
+{
+	user && (
+		<a
+			class="np group mt-8 hidden max-w-sm items-center gap-3"
+			href={`https://listenbrainz.org/user/${encodeURIComponent(user)}/`}
+			target="_blank"
+			rel="noopener"
+			data-now-playing={user}
+			aria-live="polite"
+		>
+			<span class="relative size-12 shrink-0 overflow-hidden rounded-lg bg-[#ff0000] shadow-sm">
+				<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true" class="absolute inset-0 m-auto">
+					<path d={yt.path} />
+				</svg>
+				<img alt="" class="np-art absolute inset-0 hidden size-full object-cover" width="48" height="48" />
+			</span>
+			<span class="min-w-0 leading-tight">
+				<span class="flex items-center gap-1.5 text-xs text-muted">
+					<span class="np-bars" aria-hidden="true">
+						<i />
+						<i />
+						<i />
+					</span>
+					<span class="np-label">Last played</span>
+				</span>
+				<span class="np-title block truncate font-medium transition-colors group-hover:text-accent-ink" />
+				<span class="np-artist block truncate text-sm text-muted" />
+			</span>
+		</a>
+	)
+}
 
 <style>
 	.np.is-ready {
@@ -40,6 +58,7 @@ const yt = brandIcon('siYoutubemusic');
 		height: 100%;
 		background: #22c55e;
 		border-radius: 1px;
+		transform-origin: bottom;
 		animation: eq 900ms ease-in-out infinite;
 	}
 	.np-bars i:nth-child(2) {
@@ -57,44 +76,71 @@ const yt = brandIcon('siYoutubemusic');
 			transform: scaleY(1);
 		}
 	}
-	.np-bars i {
-		transform-origin: bottom;
-	}
 </style>
 
 <script>
-	type NowPlaying = { playing: boolean; title: string; artist: string; image?: string; url?: string; playedAt?: number };
+	type Meta = {
+		track_name?: string;
+		artist_name?: string;
+		release_name?: string;
+		additional_info?: { origin_url?: string; release_mbid?: string };
+		mbid_mapping?: { release_mbid?: string };
+	};
+	type Listen = { listened_at?: number; playing_now?: boolean; track_metadata?: Meta };
+	type Track = { playing: boolean; title: string; artist: string; at?: number; url?: string; mbid?: string };
+
+	const API = 'https://api.listenbrainz.org/1/user/';
+
+	async function latest(user: string): Promise<Track | null> {
+		const get = async (path: string) => {
+			const res = await fetch(API + encodeURIComponent(user) + path, { headers: { accept: 'application/json' } });
+			if (!res.ok) return null;
+			const data = (await res.json()) as { payload?: { listens?: Listen[] } };
+			return data.payload?.listens?.[0] ?? null;
+		};
+		const toTrack = (l: Listen | null, playing: boolean): Track | null => {
+			const m = l?.track_metadata;
+			if (!m?.track_name) return null;
+			const url = m.additional_info?.origin_url;
+			return {
+				playing,
+				title: m.track_name,
+				artist: m.artist_name ?? '',
+				at: l?.listened_at ? l.listened_at * 1000 : undefined,
+				url: url && /^https:\/\//.test(url) ? url : undefined,
+				mbid: m.mbid_mapping?.release_mbid || m.additional_info?.release_mbid,
+			};
+		};
+		return toTrack(await get('/playing-now'), true) ?? toTrack(await get('/listens?count=1'), false);
+	}
 
 	const ago = (ms: number) => {
-		const s = Math.max(1, Math.round((Date.now() - ms) / 1000));
+		const s = Math.max(60, (Date.now() - ms) / 1000);
 		const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-		if (s < 3600) return rtf.format(-Math.round(s / 60) || -1, 'minute');
+		if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
 		if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
 		return rtf.format(-Math.round(s / 86400), 'day');
 	};
 
-	async function refresh(card: HTMLAnchorElement) {
+	async function refresh(card: HTMLAnchorElement, user: string) {
 		try {
-			const res = await fetch('/api/now-playing', { headers: { accept: 'application/json' } });
-			if (!res.ok) return;
-			const d = (await res.json()) as NowPlaying;
-			if (!d.title) return;
-			card.querySelector('.np-title')!.textContent = d.title;
-			card.querySelector('.np-artist')!.textContent = d.artist;
-			card.querySelector('.np-label')!.textContent = d.playing
-				? 'Now playing'
-				: `Last played${d.playedAt ? ` · ${ago(d.playedAt)}` : ''}`;
+			const t = await latest(user);
+			if (!t) return;
+			card.querySelector('.np-title')!.textContent = t.title;
+			card.querySelector('.np-artist')!.textContent = t.artist;
+			card.querySelector('.np-label')!.textContent = t.playing ? 'Now playing' : `Last played${t.at ? ` · ${ago(t.at)}` : ''}`;
+			if (t.url) card.href = t.url;
 			const img = card.querySelector<HTMLImageElement>('.np-art')!;
-			if (d.image) {
-				img.src = d.image;
-				img.classList.remove('hidden');
+			if (t.mbid) {
+				img.onload = () => img.classList.remove('hidden');
+				img.onerror = () => img.classList.add('hidden'); // no art: keep the YouTube Music tile
+				img.src = `https://coverartarchive.org/release/${t.mbid}/front-250`;
 			} else img.classList.add('hidden');
-			if (d.url) card.href = d.url;
-			card.setAttribute('aria-label', `${d.playing ? 'Now playing' : 'Last played'}: ${d.title} by ${d.artist}`);
-			card.classList.toggle('is-playing', d.playing);
+			card.setAttribute('aria-label', `${t.playing ? 'Now playing' : 'Last played'}: ${t.title} by ${t.artist}`);
+			card.classList.toggle('is-playing', t.playing);
 			card.classList.add('is-ready');
 		} catch {
-			/* offline or not deployed: stay hidden */
+			/* offline or API down: stay hidden */
 		}
 	}
 
@@ -102,10 +148,11 @@ const yt = brandIcon('siYoutubemusic');
 		const card = document.querySelector<HTMLAnchorElement>('[data-now-playing]');
 		if (!card || card.dataset.bound) return;
 		card.dataset.bound = '1';
-		refresh(card);
+		const user = card.dataset.nowPlaying!;
+		refresh(card, user);
 		const timer = setInterval(() => {
 			if (!card.isConnected) return clearInterval(timer);
-			if (document.visibilityState === 'visible') refresh(card);
+			if (document.visibilityState === 'visible') refresh(card, user);
 		}, 60_000);
 	}
 	document.addEventListener('astro:page-load', initNowPlaying);
