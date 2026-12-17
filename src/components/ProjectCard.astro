@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import StatusPill from './StatusPill.astro';
+import { brandIcon } from '../lib/brand-icons';
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+	eager?: boolean;
+}
+
+const { project, eager = false } = Astro.props;
+const { title, summary, status, stack, cover, coverAlt, repo, live } = project.data;
+const href = `/projects/${project.id}`;
+const MAX_ICONS = 4;
+const shown = stack.slice(0, MAX_ICONS).map((s) => ({ ...s, ...brandIcon(s.icon) }));
+const extra = stack.length - shown.length;
+---
+
+<article class="pcard group relative" style={`view-transition-name: pcard-${project.id}`}>
+	<div
+		class="pcard-media relative overflow-hidden rounded-2xl border border-line bg-card"
+		style={`view-transition-name: pcover-${project.id}`}
+	>
+		<Image
+			src={cover}
+			alt={coverAlt}
+			widths={[480, 960]}
+			sizes="(min-width: 768px) 360px, 100vw"
+			loading={eager ? 'eager' : 'lazy'}
+			class="aspect-[16/10] size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+		/>
+		<span
+			class="pcard-arrow absolute right-3 bottom-3 grid size-10 translate-y-2 place-items-center rounded-full bg-fg text-bg opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+			aria-hidden="true"
+		>
+			<Icon name="arrow-up-right" size={18} />
+		</span>
+	</div>
+
+	<div class="pcard-body">
+		<div class="mt-4 flex items-start justify-between gap-3">
+			<h3 class="font-display text-xl font-bold tracking-tight">
+				<!-- Stretched link: the whole card is clickable, but only this element is a link. -->
+				<a href={href} class="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
+					{title}
+				</a>
+			</h3>
+			<StatusPill status={status} />
+		</div>
+		<p class="mt-2 line-clamp-2 text-muted">{summary}</p>
+
+		<div class="mt-4 flex items-center justify-between gap-3">
+			<ul class="flex items-center" aria-label="Built with">
+				{
+					shown.map((s) => (
+						<li
+							class="-ml-1.5 grid size-8 place-items-center rounded-full border border-line bg-card first:ml-0"
+							style={`color:${s.color}`}
+							title={s.label}
+						>
+							{s.path ? (
+								<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+									<path d={s.path} />
+								</svg>
+							) : (
+								<span class="font-mono text-[10px] font-bold text-fg" aria-hidden="true">
+									{s.label.slice(0, 2)}
+								</span>
+							)}
+							<span class="sr-only">{s.label}</span>
+						</li>
+					))
+				}
+				{extra > 0 && <li class="ml-2 text-xs text-muted">+{extra} more</li>}
+			</ul>
+			<div class="relative z-10 flex gap-1">
+				{
+					repo && (
+						<a
+							href={repo}
+							target="_blank"
+							rel="noopener"
+							aria-label={`${title} source on GitHub`}
+							class="grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-fg hover:text-bg"
+						>
+							<Icon name="github" size={16} />
+						</a>
+					)
+				}
+				{
+					live && (
+						<a
+							href={live}
+							target="_blank"
+							rel="noopener"
+							aria-label={`Open ${title} live`}
+							class="grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-fg hover:text-bg"
+						>
+							<Icon name="arrow-up-right" size={16} />
+						</a>
+					)
+				}
+			</div>
+		</div>
+	</div>
+</article>
+
+<style>
+	/* Keyboard focus on the stretched link outlines the whole card. */
+	.pcard:has(h3 a:focus-visible) .pcard-media {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+</style>

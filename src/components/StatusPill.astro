@@ -1,0 +1,29 @@
+---
+interface Props {
+	status: 'Live' | 'Building' | 'Prototype' | 'Archived';
+}
+const { status } = Astro.props;
+
+const styles = {
+	Live: 'text-emerald-700 border-emerald-600/30 bg-emerald-500/10 dark:text-emerald-300',
+	Building: 'text-accent-ink border-accent/30 bg-accent/10',
+	Prototype: 'text-sky-700 border-sky-600/30 bg-sky-500/10 dark:text-sky-300',
+	Archived: 'text-muted border-line bg-bg',
+}[status];
+const dot = {
+	Live: 'bg-emerald-500',
+	Building: 'bg-accent animate-pulse',
+	Prototype: 'bg-sky-500',
+	Archived: 'bg-muted',
+}[status];
+---
+
+<span
+	class:list={[
+		'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium',
+		styles,
+	]}
+>
+	<span class:list={['size-1.5 rounded-full', dot]} aria-hidden="true"></span>
+	{status}
+</span>

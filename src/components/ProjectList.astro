@@ -1,0 +1,115 @@
+---
+// Projects in a grid or compact list. The list/grid choice is remembered across visits.
+import type { CollectionEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+	projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+---
+
+<div class="mb-6 flex justify-end">
+	<div class="inline-flex rounded-full border border-line bg-card p-1" role="group" aria-label="Project layout">
+		<button type="button" data-view-btn="grid" aria-pressed="true" class="view-btn" aria-label="Grid view">
+			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"
+				><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"
+				></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"
+				></rect></svg
+			>
+		</button>
+		<button type="button" data-view-btn="list" aria-pressed="false" class="view-btn" aria-label="List view">
+			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"
+				><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg
+			>
+		</button>
+	</div>
+</div>
+
+<div data-projects data-view="grid" class="projects">
+	{projects.map((p, i) => <ProjectCard project={p} eager={i < 2} />)}
+</div>
+
+<style>
+	.view-btn {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 9999px;
+		color: var(--muted);
+		transition:
+			background-color 150ms,
+			color 150ms;
+	}
+	.view-btn:hover {
+		color: var(--fg);
+	}
+	.view-btn[aria-pressed='true'] {
+		background: var(--fg);
+		color: var(--bg);
+	}
+
+	.projects[data-view='grid'] {
+		display: grid;
+		gap: 2.5rem 1.5rem;
+	}
+	@media (min-width: 640px) {
+		.projects[data-view='grid'] {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.projects[data-view='list'] {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+	.projects[data-view='list'] :global(.pcard) {
+		display: grid;
+		grid-template-columns: 9rem minmax(0, 1fr);
+		gap: 1.25rem;
+		align-items: center;
+	}
+	.projects[data-view='list'] :global(.pcard-media) {
+		border-radius: 0.75rem;
+	}
+	.projects[data-view='list'] :global(.pcard-arrow) {
+		display: none;
+	}
+	.projects[data-view='list'] :global(.pcard-body > div:first-child) {
+		margin-top: 0;
+	}
+	@media (max-width: 479px) {
+		.projects[data-view='list'] :global(.pcard) {
+			grid-template-columns: 6rem minmax(0, 1fr);
+			gap: 1rem;
+		}
+	}
+</style>
+
+<script>
+	function initProjectView() {
+		for (const list of document.querySelectorAll<HTMLElement>('[data-projects]')) {
+			const group = list.previousElementSibling;
+			const buttons = [...(group?.querySelectorAll<HTMLButtonElement>('[data-view-btn]') ?? [])];
+			const apply = (view: string) => {
+				list.dataset.view = view;
+				for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.viewBtn === view));
+			};
+			apply(localStorage.getItem('projectView') === 'list' ? 'list' : 'grid');
+			for (const b of buttons) {
+				b.addEventListener('click', () => {
+					const view = b.dataset.viewBtn!;
+					localStorage.setItem('projectView', view);
+					const swap = () => apply(view);
+					// Animate the layout change where supported.
+					'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches
+						? document.startViewTransition(swap)
+						: swap();
+				});
+			}
+		}
+	}
+	document.addEventListener('astro:page-load', initProjectView);
+</script>

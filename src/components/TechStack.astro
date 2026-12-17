@@ -1,21 +1,9 @@
 ---
-import * as icons from 'simple-icons';
 import SectionHeading from './SectionHeading.astro';
 import { stack } from '../data/site';
+import { brandIcon } from '../lib/brand-icons';
 
-type SimpleIcon = { path: string; hex: string; title: string };
-
-// Very dark brand colours (e.g. Rust #000) vanish in dark mode, so fall back to the text colour.
-const brand = (hex: string) => {
-	const n = parseInt(hex, 16);
-	const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-	return lum < 0.25 ? 'var(--fg)' : `#${hex}`;
-};
-
-const items = stack.map((s) => {
-	const icon = (icons as unknown as Record<string, SimpleIcon>)[s.icon];
-	return { label: s.label, path: icon?.path, color: icon ? brand(icon.hex) : 'var(--fg)' };
-});
+const items = stack.map((s) => ({ label: s.label, ...brandIcon(s.icon) }));
 ---
 
 <section aria-labelledby="stack" class="mt-20">

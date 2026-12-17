@@ -3,6 +3,12 @@ import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import About from '../components/About.astro';
 import TechStack from '../components/TechStack.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProjectList from '../components/ProjectList.astro';
+import Experience from '../components/Experience.astro';
+import { getProjects } from '../lib/projects';
+
+const projects = await getProjects({ featuredOnly: true });
 ---
 
 <Layout>
@@ -10,9 +16,24 @@ import TechStack from '../components/TechStack.astro';
 	<About />
 	<TechStack />
 
-	<!-- Placeholders: sections arrive in steps 3-5. -->
+	<section aria-labelledby="projects" class="mt-24">
+		<SectionHeading index="03" title="Projects" id="projects" />
+		<ProjectList projects={projects.slice(0, 4)} />
+		<div class="mt-10 text-center">
+			<a
+				href="/projects"
+				class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
+			>
+				All projects
+			</a>
+		</div>
+	</section>
+
+	<Experience />
+
+	<!-- Placeholders: sections arrive in steps 4-5. -->
 	{
-		['Projects', 'Experience', 'GitHub', 'Blog'].map((s) => (
+		['GitHub', 'Blog'].map((s) => (
 			<section class="mt-10 rounded-2xl border border-dashed border-line p-8 text-center font-mono text-sm text-muted">
 				{s} · coming in a later step
 			</section>

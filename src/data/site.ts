@@ -75,6 +75,34 @@ export const stack: { label: string; icon: string }[] = [
 	{ label: 'Linux', icon: 'siLinux' },
 ];
 
+// Experience timeline, newest first. Entries with highlights or stack get an expandable
+// "details" panel; entries without them show just the summary.
+export type Job = {
+	role: string;
+	company: string;
+	href?: string;
+	start: string;
+	end: string; // 'Present' for a current role
+	summary: string;
+	highlights?: string[];
+	stack?: { label: string; icon?: string }[];
+};
+
+export const experience: Job[] = [
+	{
+		role: 'Full-stack engineer',
+		company: 'Alphanso.AI',
+		href: 'https://alphanso.ai/',
+		start: 'TODO start date', // TODO: e.g. 'Jan 2025'
+		end: 'Present',
+		summary: 'TODO: one line on what you build at Alphanso.AI.',
+		// TODO: 2-4 concrete things you shipped, plus the tools you use there.
+		highlights: [],
+		stack: [],
+	},
+	// TODO: add earlier roles, internships or education here.
+];
+
 export type Social = { label: string; href: string; icon: IconName };
 
 export const socials: Social[] = [
