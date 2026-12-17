@@ -1,15 +1,15 @@
 ---
-import SectionHeading from './SectionHeading.astro';
-import { about, type Keyword } from '../data/site';
+import Icon from './Icon.astro';
+import { about, site, socials, type Keyword } from '../data/site';
 
 const isKeyword = (p: string | Keyword): p is Keyword => typeof p !== 'string';
 const kwClass =
 	'kw inline font-medium text-fg underline decoration-dashed decoration-1 decoration-muted/60 underline-offset-4 transition-colors hover:decoration-accent focus-visible:decoration-accent';
 ---
 
-<section aria-labelledby="about" class="mt-20">
-	<SectionHeading title="About" id="about" />
-	<div class="space-y-5 text-lg leading-relaxed text-muted">
+<section aria-labelledby="about" class="mt-10">
+	<h2 id="about" class="mb-4 font-semibold">about me.</h2>
+	<div class="space-y-5 text-base leading-loose text-muted sm:text-[17px]">
 		{
 			about.map((para) => (
 				<p>
@@ -45,6 +45,40 @@ const kwClass =
 			))
 		}
 	</div>
+
+	<div class="mt-8 flex flex-wrap items-center gap-3">
+		<a
+			href={`mailto:${site.email}`}
+			class="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-accent to-orange-700 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-accent/30 ring-1 ring-orange-800/20 transition-transform ring-inset hover:-translate-y-0.5 active:translate-y-0"
+		>
+			Get in touch
+			<Icon name="arrow-right" size={16} class="transition-transform group-hover:translate-x-0.5" />
+		</a>
+		<a
+			href={site.resume}
+			target="_blank"
+			class="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-5 py-2.5 text-sm font-medium shadow-sm transition-colors hover:border-fg/30"
+		>
+			<Icon name="file" size={16} /> Resume
+		</a>
+	</div>
+	<ul class="mt-5 -ml-2 flex flex-wrap gap-1" aria-label="Elsewhere">
+		{
+			socials.map((s) => (
+				<li>
+					<a
+						href={s.href}
+						aria-label={s.label}
+						target={s.href.startsWith('http') ? '_blank' : undefined}
+						rel="noopener"
+						class="grid size-10 place-items-center rounded-full text-muted transition-all hover:-translate-y-0.5 hover:text-fg"
+					>
+						<Icon name={s.icon} size={22} />
+					</a>
+				</li>
+			))
+		}
+	</ul>
 </section>
 
 <!-- One shared floating card, moved around by the script below. -->

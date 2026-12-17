@@ -1,23 +1,20 @@
 ---
-// Section numbers come from a CSS counter on <main>, so they stay sequential
-// even when a section hides itself (no posts yet, no testimonials, etc).
+// Section title: small line icon + italic serif heading, extra content (links, toggles) on the right.
+import Icon from './Icon.astro';
+import type { IconName } from '../data/site';
+
 interface Props {
 	title: string;
 	id?: string;
+	icon?: IconName;
 }
-const { title, id } = Astro.props;
+const { title, id, icon } = Astro.props;
 ---
 
-<div class="mb-8 flex items-baseline gap-3">
-	<span class="section-index font-mono text-xs text-accent-ink" aria-hidden="true"></span>
-	<h2 id={id} class="font-display text-3xl font-bold tracking-tight">{title}</h2>
-	<span class="h-px flex-1 self-center bg-line" aria-hidden="true"></span>
+<div class="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+	<h2 id={id} class="flex items-center gap-3 font-display text-4xl italic">
+		{icon && <Icon name={icon} size={24} class="shrink-0 not-italic text-fg" />}
+		{title}
+	</h2>
 	<slot />
 </div>
-
-<style>
-	.section-index::before {
-		counter-increment: section;
-		content: counter(section, decimal-leading-zero);
-	}
-</style>

@@ -1,6 +1,5 @@
 ---
-import Icon from './Icon.astro';
-import { site, roles, status, socials } from '../data/site';
+import { site, roles, status } from '../data/site';
 
 const initials = site.name
 	.split(' ')
@@ -8,20 +7,64 @@ const initials = site.name
 	.join('');
 ---
 
-<section aria-labelledby="hero-name" class="pb-4">
-	<div class="flex items-center justify-between gap-4">
-		<!-- TODO: replace the monogram with a photo: <img src="/avatar.jpg" ...> -->
-		<div
-			class="grid size-20 place-items-center rounded-2xl bg-gradient-to-br from-accent to-orange-800 font-display text-3xl font-bold text-white shadow-lg shadow-accent/20 ring-4 ring-card"
-			aria-hidden="true"
-		>
-			{initials}
+<section aria-labelledby="hero-name">
+	<!-- Banner: your image if site.banner is set, otherwise an abstract placeholder. -->
+	<div class="banner relative h-44 overflow-hidden rounded-3xl shadow-xl shadow-black/10 ring-1 ring-black/5 sm:h-72 dark:shadow-black/40">
+		{
+			site.banner ? (
+				<img src={site.banner} alt="" class="size-full object-cover" fetchpriority="high" />
+			) : (
+				<div class="banner-art absolute inset-0" aria-hidden="true">
+					<span class="blob blob-a" />
+					<span class="blob blob-b" />
+					<span class="blob blob-c" />
+					<span class="dots" />
+				</div>
+			)
+		}
+	</div>
+
+	<div class="relative flex items-end justify-between gap-4 px-2 sm:px-6">
+		<!-- Avatar overlapping the banner's bottom edge -->
+		<div class="relative -mt-14 shrink-0 sm:-mt-20">
+			{
+				site.avatar ? (
+					<img
+						src={site.avatar}
+						alt={`Portrait of ${site.name}`}
+						width="160"
+						height="160"
+						class="size-28 rounded-full object-cover ring-[6px] ring-bg sm:size-40"
+					/>
+				) : (
+					<div
+						class="grid size-28 place-items-center rounded-full bg-gradient-to-br from-accent to-orange-800 font-sans text-4xl font-bold text-white ring-[6px] ring-bg sm:size-40 sm:text-5xl"
+						aria-hidden="true"
+					>
+						{initials}
+					</div>
+				)
+			}
+			<!-- Handwritten note, pointing at the avatar from the left margin -->
+			<div class="hero-note pointer-events-none absolute top-0 right-full mr-6 hidden -rotate-12 lg:block" aria-hidden="true">
+				<span class="block font-hand text-3xl whitespace-nowrap text-muted">{site.heroNote}</span>
+				<svg width="80" height="56" viewBox="0 0 80 56" fill="none" class="ml-10 text-muted">
+					<path
+						class="note-arrow"
+						d="M6 4c6 22 24 40 64 44"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"></path>
+					<path class="note-head" d="M58 38l13 10-15 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+				</svg>
+			</div>
 		</div>
+
 		<a
 			href={status.href}
 			target="_blank"
 			rel="noopener"
-			class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm transition-colors hover:border-accent/50"
+			class="mb-1 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:border-accent/50"
 		>
 			<span class="relative flex size-2">
 				<span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60"></span>
@@ -31,65 +74,97 @@ const initials = site.name
 		</a>
 	</div>
 
-	<p class="mt-8 font-mono text-xs tracking-[0.25em] text-muted uppercase">{site.location}</p>
-	<h1 id="hero-name" class="mt-2 font-display text-5xl font-bold tracking-tight sm:text-6xl">
-		{site.name}
-	</h1>
-
-	<p class="mt-4 text-xl text-muted sm:text-2xl">
-		<span class="sr-only">I build {roles.join(', ')}.</span>
-		<span aria-hidden="true">
-			I build{' '}
-			<span class="role-slot relative inline-grid align-bottom text-fg">
-				{
-					roles.map((r, i) => (
-						<span class:list={['role col-start-1 row-start-1 whitespace-nowrap', { 'is-on': i === 0 }]}>
-							{r}
-						</span>
-					))
-				}
+	<div class="mt-5">
+		<h1 id="hero-name" class="font-display text-4xl italic sm:text-5xl">{site.name}</h1>
+		<p class="mt-2 text-lg text-muted sm:text-xl">
+			<span class="sr-only">I build {roles.join(', ')}.</span>
+			<span aria-hidden="true">
+				I build{' '}
+				<span class="role-slot relative inline-grid align-bottom font-medium text-fg">
+					{
+						roles.map((r, i) => (
+							<span class:list={['role col-start-1 row-start-1 whitespace-nowrap', { 'is-on': i === 0 }]}>{r}</span>
+						))
+					}
+				</span>
 			</span>
-		</span>
-	</p>
-
-	<div class="mt-8 flex flex-wrap items-center gap-3">
-		<a
-			href={`mailto:${site.email}`}
-			class="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5 active:translate-y-0"
-		>
-			Get in touch
-			<Icon name="arrow-up-right" size={16} class="transition-transform group-hover:rotate-45" />
-		</a>
-		<a
-			href={site.resume}
-			target="_blank"
-			class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
-		>
-			<Icon name="file" size={16} /> Resume
-		</a>
-		<ul class="ml-1 flex gap-1">
-			{
-				socials.map((s) => (
-					<li>
-						<a
-							href={s.href}
-							aria-label={s.label}
-							target={s.href.startsWith('http') ? '_blank' : undefined}
-							rel="noopener"
-							class="grid size-10 place-items-center rounded-full text-muted transition-all hover:-translate-y-0.5 hover:bg-accent hover:text-white"
-						>
-							<Icon name={s.icon} size={18} />
-						</a>
-					</li>
-				))
-			}
-		</ul>
+		</p>
+		<p class="mt-1 font-mono text-xs tracking-[0.2em] text-muted uppercase">{site.location}</p>
 	</div>
 </section>
 
 <style>
-	/* All role words share one grid cell, so the slot is as wide as the longest word
-	   and the line never reflows when they swap. */
+	/* Abstract placeholder banner: drifting warm blobs under a dot screen. */
+	.banner-art {
+		background: linear-gradient(135deg, #1c1917, #431407 55%, #7c2d12);
+	}
+	.blob {
+		position: absolute;
+		border-radius: 9999px;
+		filter: blur(48px);
+		opacity: 0.85;
+		animation: drift 18s ease-in-out infinite alternate;
+	}
+	.blob-a {
+		width: 55%;
+		height: 120%;
+		left: -10%;
+		top: -30%;
+		background: #ea580c;
+	}
+	.blob-b {
+		width: 45%;
+		height: 100%;
+		right: -5%;
+		bottom: -40%;
+		background: #f59e0b;
+		animation-duration: 22s;
+		animation-delay: -6s;
+	}
+	.blob-c {
+		width: 30%;
+		height: 80%;
+		left: 40%;
+		top: 10%;
+		background: #be123c;
+		opacity: 0.6;
+		animation-duration: 26s;
+		animation-delay: -12s;
+	}
+	.dots {
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1.2px);
+		background-size: 7px 7px;
+		mask-image: linear-gradient(to bottom right, transparent 10%, #000 70%);
+	}
+	@keyframes drift {
+		to {
+			transform: translate(12%, 10%) scale(1.15);
+		}
+	}
+
+	.note-arrow {
+		stroke-dasharray: 90;
+		stroke-dashoffset: 90;
+		animation: draw 900ms 600ms ease forwards;
+	}
+	.note-head {
+		opacity: 0;
+		animation: fade 200ms 1400ms forwards;
+	}
+	@keyframes draw {
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes fade {
+		to {
+			opacity: 1;
+		}
+	}
+
+	/* All role words share one grid cell, so the line never reflows when they swap. */
 	.role {
 		opacity: 0;
 		filter: blur(6px);

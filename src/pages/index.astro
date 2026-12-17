@@ -38,14 +38,14 @@ const personLd = {
 	<TechStack />
 
 	<section aria-labelledby="projects" class="mt-24">
-		<SectionHeading title="Projects" id="projects" />
-		<ProjectList projects={projects.slice(0, 4)} />
+		<SectionHeading icon="folder" title="Projects" id="projects" />
+		<ProjectList projects={projects.slice(0, 4)} toggleInHeading />
 		<div class="mt-10 text-center">
 			<a
 				href="/projects"
-				class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
+				class="inline-flex items-center gap-2 rounded-lg border border-line bg-bg px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:border-fg/30"
 			>
-				All projects
+				Show all projects
 			</a>
 		</div>
 	</section>
@@ -57,14 +57,14 @@ const personLd = {
 	{
 		posts.length > 0 && (
 			<section aria-labelledby="blog" class="mt-24">
-				<SectionHeading title="Writing" id="blog" />
+				<SectionHeading icon="book" title="Blog" id="blog" />
 				<PostList posts={posts} />
 				<div class="mt-8 text-center">
 					<a
 						href="/blog"
-						class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:border-fg/30"
+						class="inline-flex items-center gap-2 rounded-lg border border-line bg-bg px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:border-fg/30"
 					>
-						All posts
+						Show all posts
 					</a>
 				</div>
 			</section>

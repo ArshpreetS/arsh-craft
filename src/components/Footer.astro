@@ -5,15 +5,24 @@ import { site, socials, footerLinks } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
-<footer id="contact" class="mt-32 border-t border-line">
+<footer id="contact" class="mt-32">
+	<div class="border-y border-line">
+		<div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-6 py-4 font-mono text-[11px] tracking-[0.2em] text-muted uppercase">
+			<span>© {year} {site.name}</span>
+			<span class="inline-flex items-center gap-2"
+				><span class="size-1.5 rounded-full bg-emerald-500"></span> Shipping on the web</span
+			>
+		</div>
+	</div>
+	<div class="bg-card">
 	<div class="mx-auto max-w-3xl px-6 pt-24 pb-10 text-center">
 		<p class="font-mono text-xs tracking-[0.25em] text-muted uppercase">Got an idea?</p>
 		<a
 			href={`mailto:${site.email}`}
-			class="group mt-4 inline-flex flex-wrap items-baseline justify-center gap-x-3 font-display text-5xl font-bold tracking-tight sm:text-8xl"
+			class="group mt-4 inline-flex flex-wrap items-baseline justify-center gap-x-4 text-6xl sm:text-8xl"
 		>
-			<span>Let's</span>
-			<span class="relative text-accent">
+			<span class="font-sans font-bold tracking-tighter">Let's</span>
+			<span class="relative pr-2 font-display italic text-accent">
 				build
 				<svg
 					class="squiggle absolute -bottom-2 left-0 w-full"
@@ -29,7 +38,6 @@ const year = new Date().getFullYear();
 						stroke-linecap="round"></path>
 				</svg>
 			</span>
-			<span>it.</span>
 			<Icon
 				name="arrow-up-right"
 				size={40}
@@ -71,18 +79,14 @@ const year = new Date().getFullYear();
 				))
 			}
 		</ul>
-	</div>
 
-	<div class="border-t border-line">
-		<div
-			class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-6 py-5 pb-28 font-mono text-xs text-muted"
-		>
-			<span>© {year} {site.name}</span>
-			<span aria-label={`Based in ${site.location}`}>
+		<p class="mt-10 pb-24 font-mono text-xs text-muted" aria-label={`Based in ${site.location}`}>
+			<span>
 				<span class="text-accent-ink">arsh@delhi</span>:~$ ship --often<span class="caret" aria-hidden="true"
 				></span>
 			</span>
-		</div>
+		</p>
+	</div>
 	</div>
 </footer>
 

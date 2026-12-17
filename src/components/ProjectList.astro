@@ -6,11 +6,13 @@ import ProjectCard from './ProjectCard.astro';
 interface Props {
 	projects: CollectionEntry<'projects'>[];
 	headingLevel?: 2 | 3;
+	/** Lift the grid/list toggle up into the section heading row. */
+	toggleInHeading?: boolean;
 }
-const { projects, headingLevel } = Astro.props;
+const { projects, headingLevel, toggleInHeading = false } = Astro.props;
 ---
 
-<div class="mb-6 flex justify-end">
+<div class:list={['mb-6 flex justify-end', toggleInHeading && '-mt-[4.6rem] mb-8']}>
 	<div class="inline-flex rounded-full border border-line bg-card p-1" role="group" aria-label="Project layout">
 		<button type="button" data-view-btn="grid" aria-pressed="true" class="view-btn" aria-label="Grid view">
 			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"

@@ -5,6 +5,12 @@ export const site = {
 	name: 'Arshpreet Singh',
 	shortName: 'Arshpreet',
 	handle: 'ArshpreetS',
+	// Hero visuals. Leave empty to use the built-in abstract banner and the initials avatar.
+	// Drop files in public/ and set e.g. banner: '/banner.jpg', avatar: '/avatar.jpg'.
+	banner: '',
+	avatar: '',
+	// Handwritten note pointing at the avatar (desktop only).
+	heroNote: "that's me!",
 	tagline: 'Full-stack engineer. Here to enjoy building and breaking stuff.',
 	description:
 		'Arshpreet Singh is a full-stack engineer in Delhi, India, building products at Alphanso.AI.',
@@ -150,9 +156,21 @@ export type Testimonial = { quote: string; name: string; role?: string; href?: s
 export const testimonials: Testimonial[] = [];
 
 // "More" cards on the home page.
-export const more = [
-	{ title: 'Uses', description: 'My editor, terminal, hardware and the apps I reach for daily.', href: '/uses' },
-	{ title: 'Shelf', description: 'Books, movies and shows that changed how I think.', href: '/shelf' },
+// Link groups near the bottom of the home page.
+export const more: { group: string; icon: IconName; items: { title: string; description: string; href: string }[] }[] = [
+	{
+		group: 'Development',
+		icon: 'code',
+		items: [{ title: 'Uses', description: 'Editor, terminal, hardware and the apps I reach for daily.', href: '/uses' }],
+	},
+	{
+		group: 'Personal',
+		icon: 'user',
+		items: [
+			{ title: 'Books', description: 'Books that shaped how I think and work.', href: '/shelf' },
+			{ title: 'Movies & shows', description: 'Stories I keep coming back to.', href: '/shelf' },
+		],
+	},
 ];
 
 export type Social = { label: string; href: string; icon: IconName };
@@ -194,4 +212,4 @@ export type IconName =
 	| 'moon'
 	| 'github'
 	| 'linkedin'
-	| 'arrow-up-right';
+	| 'arrow-up-right' | 'user' | 'code' | 'briefcase' | 'quote' | 'wrench' | 'sparkles' | 'calendar' | 'arrow-right' | 'volume' | 'volume-off';

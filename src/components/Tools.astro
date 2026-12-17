@@ -1,14 +1,21 @@
 ---
+// App-icon style tiles in brand colours (dark-logo brands get a theme-coloured tile).
 import SectionHeading from './SectionHeading.astro';
 import { tools } from '../data/site';
 import { brandIcon } from '../lib/brand-icons';
 
-const items = tools.map((t) => ({ ...t, ...brandIcon(t.icon) }));
+const items = tools.map((t) => {
+	const b = brandIcon(t.icon);
+	const darkBrand = b.color.startsWith('var(');
+	return { ...t, ...b, bg: darkBrand ? 'var(--fg)' : b.color, ink: darkBrand ? 'var(--bg)' : '#fff' };
+});
 ---
 
 <section aria-labelledby="tools" class="mt-24">
-	<SectionHeading title="Daily drivers" id="tools" />
-	<ul class="flex flex-wrap gap-3">
+	<SectionHeading title="Tools" id="tools">
+		<p class="text-muted">What I make things in</p>
+	</SectionHeading>
+	<ul class="flex flex-wrap justify-center gap-4">
 		{
 			items.map((t) => (
 				<li>
@@ -17,8 +24,8 @@ const items = tools.map((t) => ({ ...t, ...brandIcon(t.icon) }));
 						target="_blank"
 						rel="noopener"
 						aria-label={t.label}
-						class="tool group relative grid size-14 place-items-center rounded-2xl border border-line bg-card text-muted transition-all duration-200 hover:-translate-y-1 hover:rotate-[-4deg] hover:shadow-lg"
-						style={`--brand:${t.color}`}
+						class="tool relative grid size-12 place-items-center rounded-xl shadow-sm ring-1 ring-black/5 transition-transform duration-200 hover:-translate-y-1.5 hover:scale-110 hover:rotate-[-6deg]"
+						style={`background:${t.bg};color:${t.ink}`}
 					>
 						{t.path && (
 							<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
@@ -36,17 +43,12 @@ const items = tools.map((t) => ({ ...t, ...brandIcon(t.icon) }));
 </section>
 
 <style>
-	.tool:hover,
-	.tool:focus-visible {
-		color: var(--brand);
-		border-color: color-mix(in oklab, var(--brand) 40%, transparent);
-	}
 	.tool-tip {
 		position: absolute;
-		top: calc(100% + 8px);
+		top: calc(100% + 10px);
 		left: 50%;
 		translate: -50% -4px;
-		rotate: 4deg; /* cancels the tile's tilt so the label stays level */
+		rotate: 6deg; /* cancels the tile's tilt so the label stays level */
 		padding: 2px 8px;
 		border-radius: 6px;
 		background: var(--fg);

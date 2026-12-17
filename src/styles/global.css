@@ -5,14 +5,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-	--bg: #fafaf9;
-	--fg: #18181b;
-	--muted: #6b6b73;
-	--line: #e7e5e4;
-	--card: #ffffff;
+	--bg: #ffffff;
+	--fg: #171717;
+	--muted: #666666;
+	--line: #e9e9e9;
+	--card: #fafafa;
 	--accent: #ea580c;
 	--accent-ink: #c2410c; /* accent for text: passes AA on light bg */
-	--grid: rgb(24 24 27 / 0.045);
 	color-scheme: light;
 }
 
@@ -24,7 +23,6 @@
 	--card: #131313;
 	--accent: #fb923c;
 	--accent-ink: #fdba74;
-	--grid: rgb(255 255 255 / 0.04);
 	color-scheme: dark;
 }
 
@@ -37,9 +35,11 @@
 	--color-accent: var(--accent);
 	--color-accent-ink: var(--accent-ink);
 
-	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+	--font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+	/* Instrument Serif ships in one weight (400): never pair font-display with bold. */
+	--font-display: "Instrument Serif", ui-serif, Georgia, serif;
+	--font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+	--font-hand: "Caveat Variable", "Comic Sans MS", cursive;
 }
 
 @layer base {
@@ -49,13 +49,10 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	body {
-		/* Faint engineering-paper grid that fades out toward the bottom */
-		background-image:
-			linear-gradient(to right, var(--grid) 1px, transparent 1px),
-			linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-		background-size: 32px 32px;
-		background-attachment: fixed;
+	/* The serif face only has weight 400; stop browsers faking a bold. */
+	.font-display {
+		font-synthesis: none;
+		letter-spacing: -0.01em;
 	}
 
 	::selection {

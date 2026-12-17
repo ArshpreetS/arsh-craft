@@ -47,7 +47,7 @@ const { Content } = await render(post);
 				)
 			}
 		</div>
-		<h1 class="mt-3 font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">{title}</h1>
+		<h1 class="mt-3 font-display italic text-4xl text-balance sm:text-5xl">{title}</h1>
 		<p class="mt-4 text-lg text-muted">{description}</p>
 		{
 			tags.length > 0 && (
@@ -61,7 +61,7 @@ const { Content } = await render(post);
 	</header>
 
 	<article
-		class="prose mt-12 max-w-none prose-neutral dark:prose-invert prose-headings:font-display prose-headings:tracking-tight prose-a:text-accent-ink prose-a:decoration-accent/40 prose-a:underline-offset-4 prose-blockquote:border-accent prose-code:font-mono prose-code:before:content-none prose-code:after:content-none prose-pre:border prose-pre:border-line"
+		class="prose mt-12 max-w-none prose-neutral dark:prose-invert prose-headings:font-display prose-headings:font-normal prose-headings:italic prose-a:text-accent-ink prose-a:decoration-accent/40 prose-a:underline-offset-4 prose-blockquote:border-accent prose-code:font-mono prose-code:before:content-none prose-code:after:content-none prose-pre:border prose-pre:border-line"
 	>
 		<Content />
 	</article>
@@ -72,7 +72,7 @@ const { Content } = await render(post);
 				{older ? (
 					<a href={`/blog/${older.id}`} class="group rounded-2xl border border-line bg-card p-5 transition-colors hover:border-fg/25">
 						<span class="font-mono text-xs text-muted">← Older</span>
-						<span class="mt-1 block font-display font-bold group-hover:text-accent-ink">{older.data.title}</span>
+						<span class="mt-1 block font-display italic group-hover:text-accent-ink">{older.data.title}</span>
 					</a>
 				) : (
 					<span />
@@ -83,7 +83,7 @@ const { Content } = await render(post);
 						class="group rounded-2xl border border-line bg-card p-5 text-right transition-colors hover:border-fg/25"
 					>
 						<span class="font-mono text-xs text-muted">Newer →</span>
-						<span class="mt-1 block font-display font-bold group-hover:text-accent-ink">{newer.data.title}</span>
+						<span class="mt-1 block font-display italic group-hover:text-accent-ink">{newer.data.title}</span>
 					</a>
 				)}
 			</nav>

@@ -41,7 +41,7 @@ const stats = gh
 {
 	gh && (
 		<section aria-labelledby="github" class="mt-24">
-			<SectionHeading title="GitHub" id="github" />
+			<SectionHeading icon="github" title="GitHub activity" id="github" />
 			<div class="flex flex-wrap items-end justify-between gap-4">
 				<p class="text-muted">
 					<span class="font-medium text-fg">@{gh.user}</span>'s proof of work, built fresh on every deploy.
@@ -61,7 +61,7 @@ const stats = gh
 				{stats.map((s) => (
 					<div class="bg-card p-5">
 						<dt class="text-xs text-muted">{s.label}</dt>
-						<dd class="mt-1 font-display text-3xl font-bold tabular-nums">
+						<dd class="mt-1 font-sans text-3xl font-semibold tabular-nums">
 							{s.value}
 							<span class="ml-1 font-sans text-xs font-normal text-muted">{s.hint}</span>
 						</dd>
@@ -137,7 +137,7 @@ const stats = gh
 	}
 	.gh-cell {
 		aspect-ratio: 1;
-		border-radius: 3px;
+		border-radius: 9999px;
 		background: var(--line);
 		transition: transform 120ms;
 	}

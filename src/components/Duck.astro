@@ -1,0 +1,127 @@
+---
+// Corner mascot: a rubber debugging duck. Bobs and blinks; click (or Enter) for a one-liner.
+// Fine-pointer, wide screens only. Purely decorative for screen readers except the button label.
+---
+
+<div class="duck-wrap fixed top-4 left-4 z-40 hidden xl:block" transition:persist="duck">
+	<button type="button" class="duck relative block" aria-label="Rubber duck: click for a debugging tip">
+		<svg width="44" height="40" viewBox="0 0 44 40" fill="none" aria-hidden="true" class="duck-body">
+			<!-- body -->
+			<path
+				d="M8 24c0-5 4-8 9-8h4c1-6 4-10 10-10 5 0 8 4 8 8 0 3-2 5-4 6 4 2 6 5 5 10-1 6-7 9-16 9H16C10 39 8 32 8 24Z"
+				fill="#facc15"
+				stroke="currentColor"
+				stroke-width="1.8"
+				stroke-linejoin="round"></path>
+			<!-- wing -->
+			<path d="M17 27c3 3 9 3 12-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+			<!-- beak -->
+			<path d="M38 12c3 0 5 1 5 2.5S41 17 38 17" fill="#f97316" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+			<!-- eye -->
+			<g class="duck-eye"><circle cx="32" cy="11" r="1.8" fill="currentColor"></circle></g>
+		</svg>
+		<span class="duck-say" role="status" aria-live="polite"></span>
+	</button>
+</div>
+
+<style>
+	.duck {
+		color: var(--fg);
+		cursor: pointer;
+		animation: bob 3.2s ease-in-out infinite;
+		transform-origin: 50% 100%;
+	}
+	.duck:hover .duck-body {
+		transform: rotate(-8deg);
+	}
+	.duck-body {
+		transition: transform 200ms ease;
+		transform-origin: 50% 100%;
+	}
+	.duck-eye {
+		transform-origin: 32px 11px;
+		animation: blink 5s infinite;
+	}
+	.duck.quack .duck-body {
+		animation: quack 400ms ease;
+	}
+	.duck-say {
+		position: absolute;
+		top: 6px;
+		left: calc(100% + 10px);
+		width: max-content;
+		max-width: 240px;
+		padding: 6px 10px;
+		border-radius: 10px;
+		border: 1px solid var(--line);
+		background: var(--bg);
+		color: var(--fg);
+		font: 500 12px/1.4 var(--font-mono);
+		text-align: left;
+		box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+		opacity: 0;
+		translate: -6px 0;
+		pointer-events: none;
+		transition:
+			opacity 160ms,
+			translate 160ms;
+	}
+	.duck-say.on {
+		opacity: 1;
+		translate: 0 0;
+	}
+	@keyframes bob {
+		50% {
+			transform: translateY(-3px) rotate(2deg);
+		}
+	}
+	@keyframes blink {
+		0%,
+		94%,
+		100% {
+			transform: scaleY(1);
+		}
+		96% {
+			transform: scaleY(0.1);
+		}
+	}
+	@keyframes quack {
+		30% {
+			transform: rotate(-14deg) scale(1.1);
+		}
+		70% {
+			transform: rotate(6deg);
+		}
+	}
+</style>
+
+<script>
+	const lines = [
+		'Quack. Have you tried explaining it to me?',
+		'Did you check the console?',
+		'It works on my machine. 🦆',
+		'Off-by-one? Again?',
+		'Clear the cache and try again.',
+		'Read the error message. Slowly.',
+		'Ship it. Fix it in prod. (Don\'t.)',
+	];
+	function initDuck() {
+		const duck = document.querySelector<HTMLButtonElement>('.duck');
+		if (!duck || duck.dataset.bound) return;
+		duck.dataset.bound = '1';
+		const say = duck.querySelector<HTMLElement>('.duck-say')!;
+		let i = Math.floor(Math.random() * lines.length);
+		let timer: number | undefined;
+		duck.addEventListener('click', () => {
+			i = (i + 1) % lines.length;
+			say.textContent = lines[i];
+			say.classList.add('on');
+			duck.classList.remove('quack');
+			void duck.offsetWidth; // restart the animation
+			duck.classList.add('quack');
+			clearTimeout(timer);
+			timer = window.setTimeout(() => say.classList.remove('on'), 2600);
+		});
+	}
+	document.addEventListener('astro:page-load', initDuck);
+</script>

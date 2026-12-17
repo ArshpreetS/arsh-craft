@@ -19,7 +19,7 @@ const initials = (n: string) =>
 {
 	testimonials.length > 0 && (
 		<section aria-labelledby="testimonials" class="mt-24">
-			<SectionHeading title="Kind words" id="testimonials" />
+			<SectionHeading icon="quote" title="Kind words" id="testimonials" />
 			<div class:list={['space-y-4', scroll && 'tm-scroll']}>
 				{rows.map((row, r) => (
 					<div class:list={[scroll ? 'tm-row' : 'grid gap-4 sm:grid-cols-2']}>

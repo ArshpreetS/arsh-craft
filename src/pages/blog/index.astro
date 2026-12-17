@@ -11,7 +11,7 @@ const posts = await getPosts();
 	<header class="flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<p class="font-mono text-xs tracking-[0.25em] text-muted uppercase">Blog</p>
-			<h1 class="mt-2 font-display text-5xl font-bold tracking-tight">Notes & write-ups</h1>
+			<h1 class="mt-2 font-display italic text-5xl">Notes & write-ups</h1>
 			<p class="mt-4 max-w-xl text-lg text-muted">What I learn while building, breaking and fixing things.</p>
 		</div>
 		<a
@@ -31,7 +31,7 @@ const posts = await getPosts();
 				<PostList posts={posts} />
 			) : (
 				<div class="rounded-2xl border border-dashed border-line p-10 text-center">
-					<p class="font-display text-xl font-bold">First post is in the oven.</p>
+					<p class="font-sans text-xl font-semibold">First post is in the oven.</p>
 					<p class="mt-2 text-muted">
 						Subscribe to the{' '}
 						<a href="/rss.xml" class="text-accent-ink underline decoration-accent/40 underline-offset-4">

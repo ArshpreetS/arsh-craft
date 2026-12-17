@@ -7,7 +7,7 @@ const items = stack.map((s) => ({ label: s.label, ...brandIcon(s.icon) }));
 ---
 
 <section aria-labelledby="stack" class="mt-20">
-	<SectionHeading title="Tech stack" id="stack" />
+	<SectionHeading icon="code" title="Tech stack" id="stack" />
 	<div class="marquee group relative overflow-hidden">
 		{
 			[0, 1].map((copy) => (
@@ -52,16 +52,17 @@ const items = stack.map((s) => ({ label: s.label, ...brandIcon(s.icon) }));
 		}
 	}
 	.chip svg {
-		transition: color 150ms;
+		color: var(--brand);
+		transition: transform 150ms;
+	}
+	.chip:hover svg {
+		transform: scale(1.12);
 	}
 	.chip:hover {
 		color: var(--fg);
 		border-color: color-mix(in oklab, var(--brand) 50%, transparent);
 	}
-	.chip:hover svg {
-		color: var(--brand);
-	}
-	/* No motion: drop the duplicate and wrap the chips instead of scrolling. */
+		/* No motion: drop the duplicate and wrap the chips instead of scrolling. */
 	@media (prefers-reduced-motion: reduce) {
 		.marquee {
 			mask-image: none;

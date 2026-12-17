@@ -8,32 +8,31 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
-<ul class="posts divide-y divide-line border-y border-line">
+<ul class="posts space-y-10">
 	{
 		posts.map((post) => (
 			<li>
-				<a href={`/blog/${post.id}`} class="post group grid gap-1 py-5 sm:grid-cols-[7.5rem_1fr_auto] sm:items-baseline sm:gap-6">
-					<time datetime={post.data.date.toISOString()} class="font-mono text-xs text-muted">
-						{formatDate(post.data.date)}
-					</time>
+				<a href={`/blog/${post.id}`} class="post group grid gap-x-8 sm:grid-cols-[1fr_auto] sm:items-center">
 					<span>
-						<span class="block font-display text-xl font-bold tracking-tight transition-colors group-hover:text-accent-ink">
+						<span class="block font-display text-3xl italic transition-colors group-hover:text-accent-ink">
 							{post.data.draft && (
-								<span class="mr-2 rounded bg-accent/15 px-1.5 py-0.5 align-middle font-mono text-[10px] font-medium text-accent-ink">
+								<span class="mr-2 rounded bg-accent/15 px-1.5 py-0.5 align-middle font-mono text-[10px] font-medium text-accent-ink not-italic">
 									DRAFT
 								</span>
 							)}
 							{post.data.title}
 						</span>
-						<span class="mt-1 block text-muted">{post.data.description}</span>
+						<span class="mt-3 block text-muted">{post.data.description}</span>
+						<span class="mt-2 flex items-center gap-2 text-sm text-muted">
+							<Icon name="calendar" size={15} />
+							<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+							<span aria-hidden="true">·</span>
+							{readingTime(post)}
+						</span>
 					</span>
-					<span class="hidden items-center gap-1 font-mono text-xs whitespace-nowrap text-muted sm:flex">
-						{readingTime(post)}
-						<Icon
-							name="arrow-up-right"
-							size={14}
-							class="-translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100"
-						/>
+					<span class="mt-3 inline-flex items-center gap-1.5 text-sm whitespace-nowrap text-muted transition-colors group-hover:text-fg sm:mt-0">
+						Read more
+						<Icon name="arrow-right" size={15} class="transition-transform group-hover:translate-x-1" />
 					</span>
 				</a>
 			</li>
