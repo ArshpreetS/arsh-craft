@@ -25,7 +25,7 @@ const { title, description, date, updated, tags, draft } = post.data;
 const { Content } = await render(post);
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} type="article" published={date}>
 	<a href="/blog" class="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-fg">
 		<Icon name="arrow-up-right" size={14} class="-rotate-135" /> All posts
 	</a>

@@ -13,12 +13,26 @@ import Testimonials from '../components/Testimonials.astro';
 import PostList from '../components/PostList.astro';
 import { getProjects } from '../lib/projects';
 import { getPosts } from '../lib/blog';
+import { site, socials } from '../data/site';
 
 const projects = await getProjects({ featuredOnly: true });
 const posts = (await getPosts()).slice(0, 3);
+
+// Structured data so search engines know this page is about a person.
+const personLd = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: site.name,
+	url: Astro.site?.href ?? site.url,
+	jobTitle: 'Full-stack engineer',
+	description: site.description,
+	homeLocation: { '@type': 'Place', name: site.location },
+	sameAs: socials.filter((s) => s.href.startsWith('http')).map((s) => s.href),
+};
 ---
 
 <Layout>
+	<script slot="head" type="application/ld+json" set:html={JSON.stringify(personLd)} />
 	<Hero />
 	<About />
 	<TechStack />

@@ -8,9 +8,12 @@ import { brandIcon } from '../lib/brand-icons';
 interface Props {
 	project: CollectionEntry<'projects'>;
 	eager?: boolean;
+	/** h3 under a section heading (home); h2 directly under the page h1 (/projects). */
+	headingLevel?: 2 | 3;
 }
 
-const { project, eager = false } = Astro.props;
+const { project, eager = false, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const { title, summary, status, stack, cover, coverAlt, repo, live } = project.data;
 const href = `/projects/${project.id}`;
 const MAX_ICONS = 4;
@@ -41,12 +44,12 @@ const extra = stack.length - shown.length;
 
 	<div class="pcard-body">
 		<div class="mt-4 flex items-start justify-between gap-3">
-			<h3 class="font-display text-xl font-bold tracking-tight">
+			<Heading class="pcard-title font-display text-xl font-bold tracking-tight">
 				<!-- Stretched link: the whole card is clickable, but only this element is a link. -->
 				<a href={href} class="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
 					{title}
 				</a>
-			</h3>
+			</Heading>
 			<StatusPill status={status} />
 		</div>
 		<p class="mt-2 line-clamp-2 text-muted">{summary}</p>
@@ -109,7 +112,7 @@ const extra = stack.length - shown.length;
 
 <style>
 	/* Keyboard focus on the stretched link outlines the whole card. */
-	.pcard:has(h3 a:focus-visible) .pcard-media {
+	.pcard:has(.pcard-title a:focus-visible) .pcard-media {
 		outline: 2px solid var(--accent);
 		outline-offset: 3px;
 	}

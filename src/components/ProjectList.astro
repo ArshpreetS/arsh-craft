@@ -5,8 +5,9 @@ import ProjectCard from './ProjectCard.astro';
 
 interface Props {
 	projects: CollectionEntry<'projects'>[];
+	headingLevel?: 2 | 3;
 }
-const { projects } = Astro.props;
+const { projects, headingLevel } = Astro.props;
 ---
 
 <div class="mb-6 flex justify-end">
@@ -27,7 +28,7 @@ const { projects } = Astro.props;
 </div>
 
 <div data-projects data-view="grid" class="projects">
-	{projects.map((p, i) => <ProjectCard project={p} eager={i < 2} />)}
+	{projects.map((p, i) => <ProjectCard project={p} eager={i < 2} headingLevel={headingLevel} />)}
 </div>
 
 <style>
