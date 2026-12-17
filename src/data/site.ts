@@ -103,6 +103,53 @@ export const experience: Job[] = [
 	// TODO: add earlier roles, internships or education here.
 ];
 
+// Everyday tools row. Keys are simple-icons export names.
+// TODO: confirm. Neovim comes from your kickstart.nvim fork; the rest are guesses.
+export const tools: { label: string; icon: string; href: string }[] = [
+	{ label: 'Neovim', icon: 'siNeovim', href: 'https://neovim.io' },
+	{ label: 'Git', icon: 'siGit', href: 'https://git-scm.com' },
+	{ label: 'GitHub', icon: 'siGithub', href: 'https://github.com' },
+	{ label: 'Docker', icon: 'siDocker', href: 'https://www.docker.com' },
+	{ label: 'Linux', icon: 'siLinux', href: 'https://kernel.org' },
+];
+
+// Quote card near the end of the home page. TODO: pick one that's yours.
+export const quote = {
+	text: 'Talk is cheap. Show me the code.',
+	author: 'Linus Torvalds',
+};
+
+// /uses page: setup and gear. Empty groups are hidden; an all-empty page shows a "coming soon" note.
+export type UseItem = { name: string; note?: string; href?: string };
+export const uses: { group: string; items: UseItem[] }[] = [
+	{
+		group: 'Editor',
+		items: [
+			{
+				name: 'Neovim',
+				note: 'Config built on kickstart.nvim.',
+				href: 'https://github.com/ArshpreetS/kickstart.nvim',
+			},
+		],
+	},
+	{ group: 'Terminal & CLI', items: [] }, // TODO
+	{ group: 'Hardware', items: [] }, // TODO
+	{ group: 'Apps', items: [] }, // TODO
+];
+
+// /shelf page: books, movies and shows that stuck with you. TODO: fill in.
+export type ShelfItem = { title: string; by?: string; note?: string; href?: string };
+export const shelf: { group: string; items: ShelfItem[] }[] = [
+	{ group: 'Books', items: [] },
+	{ group: 'Movies & shows', items: [] },
+];
+
+// "More" cards on the home page.
+export const more = [
+	{ title: 'Uses', description: 'My editor, terminal, hardware and the apps I reach for daily.', href: '/uses' },
+	{ title: 'Shelf', description: 'Books, movies and shows that changed how I think.', href: '/shelf' },
+];
+
 export type Social = { label: string; href: string; icon: IconName };
 
 export const socials: Social[] = [

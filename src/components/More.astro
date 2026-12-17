@@ -1,0 +1,42 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { more, quote } from '../data/site';
+---
+
+<section aria-labelledby="more" class="mt-24">
+	<SectionHeading index="08" title="More of me" id="more" />
+	<ul class="grid gap-3 sm:grid-cols-2">
+		{
+			more.map((m) => (
+				<li>
+					<a
+						href={m.href}
+						class="group flex h-full items-start justify-between gap-4 rounded-2xl border border-line bg-card p-5 transition-colors hover:border-fg/25"
+					>
+						<span>
+							<span class="block font-display text-lg font-bold">{m.title}</span>
+							<span class="mt-1 block text-sm text-muted">{m.description}</span>
+						</span>
+						<Icon
+							name="arrow-up-right"
+							size={18}
+							class="mt-1 shrink-0 text-muted transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+						/>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+
+	<figure class="relative mt-16 overflow-hidden rounded-2xl border border-line bg-card px-8 pt-16 pb-10 sm:px-12">
+		<span
+			class="pointer-events-none absolute top-2 left-5 font-[Georgia,serif] text-[7rem] leading-none text-accent/20 select-none"
+			aria-hidden="true">“</span
+		>
+		<blockquote class="relative font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+			{quote.text}
+		</blockquote>
+		<figcaption class="relative mt-4 font-mono text-xs text-muted">— {quote.author}</figcaption>
+	</figure>
+</section>

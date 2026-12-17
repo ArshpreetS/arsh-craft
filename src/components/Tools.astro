@@ -1,0 +1,67 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { tools } from '../data/site';
+import { brandIcon } from '../lib/brand-icons';
+
+const items = tools.map((t) => ({ ...t, ...brandIcon(t.icon) }));
+---
+
+<section aria-labelledby="tools" class="mt-24">
+	<SectionHeading index="07" title="Daily drivers" id="tools" />
+	<ul class="flex flex-wrap gap-3">
+		{
+			items.map((t) => (
+				<li>
+					<a
+						href={t.href}
+						target="_blank"
+						rel="noopener"
+						aria-label={t.label}
+						class="tool group relative grid size-14 place-items-center rounded-2xl border border-line bg-card text-muted transition-all duration-200 hover:-translate-y-1 hover:rotate-[-4deg] hover:shadow-lg"
+						style={`--brand:${t.color}`}
+					>
+						{t.path && (
+							<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+								<path d={t.path} />
+							</svg>
+						)}
+						<span class="tool-tip" aria-hidden="true">
+							{t.label}
+						</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.tool:hover,
+	.tool:focus-visible {
+		color: var(--brand);
+		border-color: color-mix(in oklab, var(--brand) 40%, transparent);
+	}
+	.tool-tip {
+		position: absolute;
+		top: calc(100% + 8px);
+		left: 50%;
+		translate: -50% -4px;
+		rotate: 4deg; /* cancels the tile's tilt so the label stays level */
+		padding: 2px 8px;
+		border-radius: 6px;
+		background: var(--fg);
+		color: var(--bg);
+		font: 500 11px/1.5 var(--font-mono);
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			opacity 120ms,
+			translate 120ms;
+	}
+	.tool:hover .tool-tip,
+	.tool:focus-visible .tool-tip {
+		opacity: 1;
+		translate: -50% 0;
+	}
+</style>

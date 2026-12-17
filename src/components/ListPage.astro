@@ -1,0 +1,78 @@
+---
+// Shared layout for simple grouped-list pages (/uses, /shelf).
+import Layout from '../layouts/Layout.astro';
+import Icon from './Icon.astro';
+
+type Item = { name?: string; title?: string; by?: string; note?: string; href?: string };
+
+interface Props {
+	title: string;
+	eyebrow: string;
+	intro: string;
+	groups: { group: string; items: Item[] }[];
+}
+
+const { title, eyebrow, intro, groups } = Astro.props;
+const filled = groups.filter((g) => g.items.length > 0);
+---
+
+<Layout title={eyebrow} description={intro}>
+	<header>
+		<p class="font-mono text-xs tracking-[0.25em] text-muted uppercase">{eyebrow}</p>
+		<h1 class="mt-2 font-display text-5xl font-bold tracking-tight">{title}</h1>
+		<p class="mt-4 max-w-xl text-lg text-muted">{intro}</p>
+	</header>
+
+	<div class="mt-14 space-y-14">
+		{
+			filled.map((g) => (
+				<section>
+					<h2 class="mb-4 font-mono text-xs tracking-[0.2em] text-accent-ink uppercase">{g.group}</h2>
+					<ul class="divide-y divide-line border-y border-line">
+						{g.items.map((item) => {
+							const label = item.name ?? item.title;
+							const body = (
+								<>
+									<span class="font-medium">
+										{label}
+										{item.by && <span class="font-normal text-muted"> · {item.by}</span>}
+									</span>
+									{item.note && <span class="mt-0.5 block text-sm text-muted">{item.note}</span>}
+								</>
+							);
+							return (
+								<li>
+									{item.href ? (
+										<a
+											href={item.href}
+											target="_blank"
+											rel="noopener"
+											class="group flex items-start justify-between gap-4 py-4 transition-colors"
+										>
+											<span>{body}</span>
+											<Icon
+												name="arrow-up-right"
+												size={16}
+												class="mt-1 shrink-0 text-muted transition-colors group-hover:text-accent"
+											/>
+										</a>
+									) : (
+										<div class="py-4">{body}</div>
+									)}
+								</li>
+							);
+						})}
+					</ul>
+				</section>
+			))
+		}
+	</div>
+
+	{
+		filled.length < groups.length && (
+			<p class="mt-14 rounded-2xl border border-dashed border-line p-6 text-center font-mono text-sm text-muted">
+				Still filling this in. Check back soon.
+			</p>
+		)
+	}
+</Layout>

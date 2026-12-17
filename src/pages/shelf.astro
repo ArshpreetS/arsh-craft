@@ -1,0 +1,11 @@
+---
+import ListPage from '../components/ListPage.astro';
+import { shelf } from '../data/site';
+---
+
+<ListPage
+	eyebrow="Shelf"
+	title="On my shelf"
+	intro="Books, movies and shows that stuck with me."
+	groups={shelf.map((g) => ({ group: g.group, items: g.items }))}
+/>

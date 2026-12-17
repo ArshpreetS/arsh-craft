@@ -6,6 +6,9 @@ import TechStack from '../components/TechStack.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProjectList from '../components/ProjectList.astro';
 import Experience from '../components/Experience.astro';
+import GitHubActivity from '../components/GitHubActivity.astro';
+import Tools from '../components/Tools.astro';
+import More from '../components/More.astro';
 import { getProjects } from '../lib/projects';
 
 const projects = await getProjects({ featuredOnly: true });
@@ -31,12 +34,13 @@ const projects = await getProjects({ featuredOnly: true });
 
 	<Experience />
 
-	<!-- Placeholders: sections arrive in steps 4-5. -->
-	{
-		['GitHub', 'Blog'].map((s) => (
-			<section class="mt-10 rounded-2xl border border-dashed border-line p-8 text-center font-mono text-sm text-muted">
-				{s} · coming in a later step
-			</section>
-		))
-	}
+	<GitHubActivity />
+
+	<!-- Placeholder: blog arrives in step 5. -->
+	<section class="mt-24 rounded-2xl border border-dashed border-line p-8 text-center font-mono text-sm text-muted">
+		Blog · coming in step 5
+	</section>
+
+	<Tools />
+	<More />
 </Layout>
