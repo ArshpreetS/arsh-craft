@@ -1,0 +1,112 @@
+---
+// "Now playing / Last played" card fed by /api/now-playing (Last.fm). Hidden until
+// real data arrives, so it never shows placeholder music. See api/now-playing.ts.
+import { brandIcon } from '../lib/brand-icons';
+const yt = brandIcon('siYoutubemusic');
+---
+
+<a class="np group mt-8 hidden max-w-sm items-center gap-3" target="_blank" rel="noopener" data-now-playing aria-live="polite">
+	<span class="relative size-12 shrink-0 overflow-hidden rounded-lg bg-[#ff0000] shadow-sm">
+		<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true" class="np-fallback absolute inset-0 m-auto">
+			<path d={yt.path}></path>
+		</svg>
+		<img alt="" class="np-art absolute inset-0 hidden size-full object-cover" width="48" height="48" />
+	</span>
+	<span class="min-w-0 leading-tight">
+		<span class="flex items-center gap-1.5 text-xs text-muted">
+			<span class="np-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+			<span class="np-label">Last played</span>
+		</span>
+		<span class="np-title block truncate font-medium transition-colors group-hover:text-accent-ink"></span>
+		<span class="np-artist block truncate text-sm text-muted"></span>
+	</span>
+</a>
+
+<style>
+	.np.is-ready {
+		display: flex;
+	}
+	.np-bars {
+		display: none;
+		align-items: flex-end;
+		gap: 2px;
+		height: 10px;
+	}
+	.np.is-playing .np-bars {
+		display: inline-flex;
+	}
+	.np-bars i {
+		width: 2px;
+		height: 100%;
+		background: #22c55e;
+		border-radius: 1px;
+		animation: eq 900ms ease-in-out infinite;
+	}
+	.np-bars i:nth-child(2) {
+		animation-delay: -300ms;
+	}
+	.np-bars i:nth-child(3) {
+		animation-delay: -600ms;
+	}
+	@keyframes eq {
+		0%,
+		100% {
+			transform: scaleY(0.3);
+		}
+		50% {
+			transform: scaleY(1);
+		}
+	}
+	.np-bars i {
+		transform-origin: bottom;
+	}
+</style>
+
+<script>
+	type NowPlaying = { playing: boolean; title: string; artist: string; image?: string; url?: string; playedAt?: number };
+
+	const ago = (ms: number) => {
+		const s = Math.max(1, Math.round((Date.now() - ms) / 1000));
+		const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+		if (s < 3600) return rtf.format(-Math.round(s / 60) || -1, 'minute');
+		if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
+		return rtf.format(-Math.round(s / 86400), 'day');
+	};
+
+	async function refresh(card: HTMLAnchorElement) {
+		try {
+			const res = await fetch('/api/now-playing', { headers: { accept: 'application/json' } });
+			if (!res.ok) return;
+			const d = (await res.json()) as NowPlaying;
+			if (!d.title) return;
+			card.querySelector('.np-title')!.textContent = d.title;
+			card.querySelector('.np-artist')!.textContent = d.artist;
+			card.querySelector('.np-label')!.textContent = d.playing
+				? 'Now playing'
+				: `Last played${d.playedAt ? ` · ${ago(d.playedAt)}` : ''}`;
+			const img = card.querySelector<HTMLImageElement>('.np-art')!;
+			if (d.image) {
+				img.src = d.image;
+				img.classList.remove('hidden');
+			} else img.classList.add('hidden');
+			if (d.url) card.href = d.url;
+			card.setAttribute('aria-label', `${d.playing ? 'Now playing' : 'Last played'}: ${d.title} by ${d.artist}`);
+			card.classList.toggle('is-playing', d.playing);
+			card.classList.add('is-ready');
+		} catch {
+			/* offline or not deployed: stay hidden */
+		}
+	}
+
+	function initNowPlaying() {
+		const card = document.querySelector<HTMLAnchorElement>('[data-now-playing]');
+		if (!card || card.dataset.bound) return;
+		card.dataset.bound = '1';
+		refresh(card);
+		const timer = setInterval(() => {
+			if (!card.isConnected) return clearInterval(timer);
+			if (document.visibilityState === 'visible') refresh(card);
+		}, 60_000);
+	}
+	document.addEventListener('astro:page-load', initNowPlaying);
+</script>

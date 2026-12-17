@@ -10,6 +10,7 @@ import GitHubActivity from '../components/GitHubActivity.astro';
 import Tools from '../components/Tools.astro';
 import More from '../components/More.astro';
 import Testimonials from '../components/Testimonials.astro';
+import NowPlaying from '../components/NowPlaying.astro';
 import PostList from '../components/PostList.astro';
 import { getProjects } from '../lib/projects';
 import { getPosts } from '../lib/blog';
@@ -35,6 +36,7 @@ const personLd = {
 	<script slot="head" type="application/ld+json" set:html={JSON.stringify(personLd)} />
 	<Hero />
 	<About />
+	<NowPlaying />
 	<TechStack />
 
 	<section aria-labelledby="projects" class="mt-24">
