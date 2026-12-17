@@ -1,0 +1,193 @@
+---
+// A shelf of 3D books. At rest you see spines; hover, focus or tap a book and it
+// swings open to show its cover (spine turns away, cover turns toward you).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { books } from '../data/site';
+
+const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/books/*.{jpg,png,webp}', { eager: true });
+const coverFor = (file: string) => covers[`../assets/books/${file}`]?.default;
+
+const H = 220; // book height in px
+const COVER = 146; // cover width in px
+// Vary spine thickness a little so the shelf looks real (stable per title).
+const spineWidth = (title: string) => 34 + ([...title].reduce((a, c) => a + c.charCodeAt(0), 0) % 4) * 4;
+---
+
+{
+	books.length > 0 && (
+		<div class="shelf" style={`--h:${H}px;--cover:${COVER}px`}>
+			<ul class="shelf-row" aria-label="Bookshelf">
+				{books.map((b) => {
+					const img = coverFor(b.cover);
+					const spine = spineWidth(b.title);
+					return (
+						<li class="book" style={`--spine:${spine}px;--spine-bg:${b.spine};--ink:${b.ink}`}>
+							<a
+								href={b.href}
+								target="_blank"
+								rel="noopener"
+								class="book-hit"
+								aria-label={`${b.title} by ${b.author} (${b.year})`}
+							>
+								<span class="book-spine" aria-hidden="true">
+									<span class="spine-title">{b.title}</span>
+									<span class="spine-mark">AC</span>
+								</span>
+								<span class="book-cover" aria-hidden="true">
+									{img && (
+										<Image src={img} alt="" width={COVER * 2} height={H * 2} class="size-full object-cover" loading="lazy" />
+									)}
+									<span class="cover-sheen" />
+								</span>
+							</a>
+						</li>
+					);
+				})}
+			</ul>
+			<div class="shelf-plank" aria-hidden="true" />
+		</div>
+	)
+}
+
+<style>
+	.shelf {
+		position: relative;
+		padding: 0 8px;
+	}
+	.shelf-row {
+		display: flex;
+		align-items: flex-end;
+		gap: 4px;
+		min-height: calc(var(--h) + 8px);
+		overflow-x: auto;
+		overflow-y: hidden;
+		padding: 8px 4px 0;
+		scrollbar-width: none;
+	}
+	.shelf-row::-webkit-scrollbar {
+		display: none;
+	}
+	.shelf-plank {
+		height: 14px;
+		margin: 0 -8px;
+		border-radius: 3px;
+		background: linear-gradient(to bottom, color-mix(in oklab, var(--fg) 18%, var(--bg)), color-mix(in oklab, var(--fg) 8%, var(--bg)));
+		box-shadow:
+			0 10px 18px -8px rgb(0 0 0 / 0.35),
+			inset 0 1px 0 rgb(255 255 255 / 0.25);
+	}
+
+	.book {
+		flex: none;
+		/* Closed: only the spine is visible. Open: spine turned -60deg (shows cos60 of its width)
+		   and cover turned 30deg (shows cos30 of its width). */
+		width: var(--spine);
+		transition: width 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.book-hit {
+		display: flex;
+		align-items: flex-start;
+		height: var(--h);
+		perspective: 1000px;
+		outline-offset: 4px;
+	}
+	.book-spine,
+	.book-cover {
+		flex: none;
+		height: 100%;
+		transform-style: preserve-3d;
+		transition:
+			transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+			filter 500ms;
+	}
+	.book-spine {
+		position: relative;
+		width: var(--spine);
+		transform-origin: right center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: space-between;
+		padding: 14px 0 10px;
+		background:
+			linear-gradient(to right, rgb(255 255 255 / 0.18), transparent 30%, transparent 70%, rgb(0 0 0 / 0.25)),
+			var(--spine-bg);
+		color: var(--ink);
+		border-radius: 3px 1px 1px 3px;
+		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+	}
+	.spine-title {
+		writing-mode: vertical-rl;
+		rotate: 180deg;
+		font: italic 400 15px/1 var(--font-display);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-height: calc(var(--h) - 56px);
+	}
+	.spine-mark {
+		font: 600 9px/1 var(--font-mono);
+		letter-spacing: 0.08em;
+		opacity: 0.8;
+	}
+	.book-cover {
+		position: relative;
+		width: var(--cover);
+		overflow: hidden;
+		transform-origin: left center;
+		transform: rotateY(88.8deg);
+		border-radius: 1px 3px 3px 1px;
+		filter: brightness(0.7);
+	}
+	.cover-sheen {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to right, rgb(0 0 0 / 0.25), transparent 12%, rgb(255 255 255 / 0.08) 60%, transparent);
+		pointer-events: none;
+	}
+
+	/* Open state: hover (mouse), keyboard focus, or .open (tap). */
+	.book:is(:hover, :focus-within, .open) {
+		/* + a little slack: perspective makes the near edge of the cover render wider. */
+		width: calc(var(--spine) * 0.5 + var(--cover) * 0.866 + 14px);
+		position: relative;
+		z-index: 1;
+	}
+	.book:is(:hover, :focus-within, .open) .book-spine {
+		transform: rotateY(-60deg);
+		filter: brightness(0.85);
+	}
+	.book:is(:hover, :focus-within, .open) .book-cover {
+		transform: rotateY(30deg);
+		filter: brightness(1);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.book,
+		.book-spine,
+		.book-cover {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	// Touch: first tap opens a book (closing others), second tap follows the link.
+	function initShelf() {
+		for (const row of document.querySelectorAll<HTMLElement>('.shelf-row')) {
+			if (row.dataset.bound) continue;
+			row.dataset.bound = '1';
+			row.addEventListener('click', (e) => {
+				const book = (e.target as Element).closest<HTMLElement>('.book');
+				if (!book || matchMedia('(hover: hover)').matches) return;
+				if (!book.classList.contains('open')) {
+					e.preventDefault();
+					row.querySelectorAll('.book.open').forEach((b) => b.classList.remove('open'));
+					book.classList.add('open');
+				}
+			});
+		}
+	}
+	document.addEventListener('astro:page-load', initShelf);
+</script>

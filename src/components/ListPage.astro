@@ -23,6 +23,8 @@ const filled = groups.filter((g) => g.items.length > 0);
 		<p class="mt-4 max-w-xl text-lg text-muted">{intro}</p>
 	</header>
 
+	<slot />
+
 	<div class="mt-14 space-y-14">
 		{
 			filled.map((g) => (

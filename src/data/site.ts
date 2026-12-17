@@ -143,6 +143,28 @@ export const uses: { group: string; items: UseItem[] }[] = [
 	{ group: 'Apps', items: [] }, // TODO
 ];
 
+// Bookshelf: shown as 3D books (spine at rest, cover on hover). `cover` is a file in
+// src/assets/books/. Spine colours are picked from each cover.
+export type Book = {
+	title: string;
+	author: string;
+	year: number;
+	cover: string;
+	spine: string; // spine background
+	ink: string; // spine text colour
+	href?: string;
+};
+export const books: Book[] = [
+	{ title: 'And Then There Were None', author: 'Agatha Christie', year: 1939, cover: 'and-then-there-were-none.jpg', spine: '#c1121f', ink: '#f2c14e', href: 'https://openlibrary.org/works/OL471565W' },
+	{ title: 'Murder on the Orient Express', author: 'Agatha Christie', year: 1934, cover: 'murder-on-the-orient-express.jpg', spine: '#c8b68f', ink: '#3b3125', href: 'https://openlibrary.org/works/OL471576W' },
+	{ title: 'The Murder of Roger Ackroyd', author: 'Agatha Christie', year: 1926, cover: 'the-murder-of-roger-ackroyd.jpg', spine: '#857659', ink: '#f1e9d6', href: 'https://openlibrary.org/works/OL471932W' },
+	{ title: 'Death on the Nile', author: 'Agatha Christie', year: 1937, cover: 'death-on-the-nile.jpg', spine: '#9e2a1e', ink: '#f6e7b0', href: 'https://openlibrary.org/works/OL471724W' },
+	{ title: 'The A.B.C. Murders', author: 'Agatha Christie', year: 1936, cover: 'the-abc-murders.jpg', spine: '#e0b43a', ink: '#7a1010', href: 'https://openlibrary.org/works/OL471509W' },
+	{ title: 'The Mysterious Affair at Styles', author: 'Agatha Christie', year: 1920, cover: 'the-mysterious-affair-at-styles.jpg', spine: '#efeadb', ink: '#111111', href: 'https://openlibrary.org/works/OL472715W' },
+	{ title: 'Five Little Pigs', author: 'Agatha Christie', year: 1942, cover: 'five-little-pigs.jpg', spine: '#4a5a4b', ink: '#eef0e6', href: 'https://openlibrary.org/works/OL471666W' },
+	{ title: 'Evil Under the Sun', author: 'Agatha Christie', year: 1941, cover: 'evil-under-the-sun.jpg', spine: '#e8a317', ink: '#1d1d1b', href: 'https://openlibrary.org/works/OL472049W' },
+];
+
 // /shelf page: books, movies and shows that stuck with you. TODO: fill in.
 export type ShelfItem = { title: string; by?: string; note?: string; href?: string };
 export const shelf: { group: string; items: ShelfItem[] }[] = [
@@ -167,7 +189,7 @@ export const more: { group: string; icon: IconName; items: { title: string; desc
 		group: 'Personal',
 		icon: 'user',
 		items: [
-			{ title: 'Books', description: 'Books that shaped how I think and work.', href: '/shelf' },
+			{ title: 'Books', description: 'A shelf of Agatha Christie mysteries.', href: '/shelf' },
 			{ title: 'Movies & shows', description: 'Stories I keep coming back to.', href: '/shelf' },
 		],
 	},

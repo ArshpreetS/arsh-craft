@@ -1,11 +1,25 @@
 ---
 import ListPage from '../components/ListPage.astro';
-import { shelf } from '../data/site';
+import Bookshelf from '../components/Bookshelf.astro';
+import { shelf, books } from '../data/site';
+
+// Books are shown on the 3D shelf; the remaining groups stay as lists.
+const groups = shelf.filter((g) => g.group !== 'Books');
 ---
 
 <ListPage
 	eyebrow="Shelf"
 	title="On my shelf"
 	intro="Books, movies and shows that stuck with me."
-	groups={shelf.map((g) => ({ group: g.group, items: g.items }))}
-/>
+	groups={groups.map((g) => ({ group: g.group, items: g.items }))}
+>
+	{
+		books.length > 0 && (
+			<section class="mt-14" aria-labelledby="books">
+				<h2 id="books" class="mb-6 font-mono text-xs tracking-[0.2em] text-accent-ink uppercase">Books</h2>
+				<Bookshelf />
+				<p class="mt-4 text-sm text-muted">Hover or tap a book to pull it off the shelf.</p>
+			</section>
+		)
+	}
+</ListPage>
