@@ -180,11 +180,6 @@ export const testimonials: Testimonial[] = [];
 // "More" cards on the home page.
 // Link groups near the bottom of the home page.
 export const more: { group: string; icon: IconName; items: { title: string; description: string; href: string }[] }[] = [
-	{
-		group: 'Development',
-		icon: 'code',
-		items: [{ title: 'Uses', description: 'Editor, terminal, hardware and the apps I reach for daily.', href: '/uses' }],
-	},
 ];
 
 export type Social = { label: string; href: string; icon: IconName };
