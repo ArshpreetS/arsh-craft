@@ -12,6 +12,9 @@ const H = 220; // book height in px
 const COVER = 146; // cover width in px
 // Vary spine thickness a little so the shelf looks real (stable per title).
 const spineWidth = (title: string) => 34 + ([...title].reduce((a, c) => a + c.charCodeAt(0), 0) % 4) * 4;
+// Spine mark: initials of the (first) author's name, e.g. "Khaled Hosseini" -> "KH".
+const mark = (author: string) =>
+	author.split('&')[0].trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 ---
 
 {
@@ -32,7 +35,7 @@ const spineWidth = (title: string) => 34 + ([...title].reduce((a, c) => a + c.ch
 							>
 								<span class="book-spine" aria-hidden="true">
 									<span class="spine-title">{b.title}</span>
-									<span class="spine-mark">AC</span>
+									<span class="spine-mark">{mark(b.author)}</span>
 								</span>
 								<span class="book-cover" aria-hidden="true">
 									{img && (

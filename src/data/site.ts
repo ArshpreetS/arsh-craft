@@ -169,14 +169,11 @@ export type Book = {
 	href?: string;
 };
 export const books: Book[] = [
-	{ title: 'And Then There Were None', author: 'Agatha Christie', year: 1939, cover: 'and-then-there-were-none.jpg', spine: '#c1121f', ink: '#f2c14e', href: 'https://openlibrary.org/works/OL471565W' },
 	{ title: 'Murder on the Orient Express', author: 'Agatha Christie', year: 1934, cover: 'murder-on-the-orient-express.jpg', spine: '#c8b68f', ink: '#3b3125', href: 'https://openlibrary.org/works/OL471576W' },
 	{ title: 'The Murder of Roger Ackroyd', author: 'Agatha Christie', year: 1926, cover: 'the-murder-of-roger-ackroyd.jpg', spine: '#857659', ink: '#f1e9d6', href: 'https://openlibrary.org/works/OL471932W' },
-	{ title: 'Death on the Nile', author: 'Agatha Christie', year: 1937, cover: 'death-on-the-nile.jpg', spine: '#9e2a1e', ink: '#f6e7b0', href: 'https://openlibrary.org/works/OL471724W' },
-	{ title: 'The A.B.C. Murders', author: 'Agatha Christie', year: 1936, cover: 'the-abc-murders.jpg', spine: '#e0b43a', ink: '#7a1010', href: 'https://openlibrary.org/works/OL471509W' },
-	{ title: 'The Mysterious Affair at Styles', author: 'Agatha Christie', year: 1920, cover: 'the-mysterious-affair-at-styles.jpg', spine: '#efeadb', ink: '#111111', href: 'https://openlibrary.org/works/OL472715W' },
-	{ title: 'Five Little Pigs', author: 'Agatha Christie', year: 1942, cover: 'five-little-pigs.jpg', spine: '#4a5a4b', ink: '#eef0e6', href: 'https://openlibrary.org/works/OL471666W' },
-	{ title: 'Evil Under the Sun', author: 'Agatha Christie', year: 1941, cover: 'evil-under-the-sun.jpg', spine: '#e8a317', ink: '#1d1d1b', href: 'https://openlibrary.org/works/OL472049W' },
+	{ title: 'The Kite Runner', author: 'Khaled Hosseini', year: 2003, cover: 'the-kite-runner.jpg', spine: '#6b5330', ink: '#f0d48a', href: 'https://openlibrary.org/works/OL5781992W' },
+	{ title: 'Atomic Habits', author: 'James Clear', year: 2018, cover: 'atomic-habits.jpg', spine: '#efe9e1', ink: '#3a2f25', href: 'https://openlibrary.org/works/OL17930368W' },
+	{ title: 'Ikigai', author: 'Héctor García & Francesc Miralles', year: 2016, cover: 'ikigai.jpg', spine: '#9fd3e6', ink: '#16242b', href: 'https://openlibrary.org/works/OL19714233W' },
 ];
 
 // Testimonials. The section is hidden while this list is empty.
