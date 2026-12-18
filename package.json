@@ -12,13 +12,13 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.22.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
+    "@google/genai": "^3.12.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vercel/blob": "^3.0.0",
     "astro": "^7.5.2",

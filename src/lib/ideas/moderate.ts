@@ -1,16 +1,25 @@
-// One small Claude call that decides whether a pitched idea is safe to show publicly.
+// One small Gemini call that decides whether a pitched idea is safe to show publicly.
 // Fails closed: anything other than a clean, parsed "allow: true" means "don't pin".
 
-import Anthropic from '@anthropic-ai/sdk';
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import { ApiError, FinishReason, ThinkingLevel, type GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 
-export const MODERATION_MODEL = 'claude-haiku-5-5';
+export const MODERATION_MODEL = 'gemini-3.5-flash-lite';
 
 const Verdict = z.object({
 	allow: z.boolean(),
 	reason: z.string(),
 });
+
+const VERDICT_SCHEMA = {
+	type: 'object',
+	properties: {
+		allow: { type: 'boolean', description: 'true only if the idea may be pinned publicly' },
+		reason: { type: 'string', description: 'short neutral reason, under 15 words' },
+	},
+	required: ['allow', 'reason'],
+	additionalProperties: false,
+};
 
 const POLICY = `You review short project ideas that visitors pin to a public wall on a software developer's portfolio site. The wall asks: "What should I build first?"
 
@@ -29,30 +38,39 @@ When unsure, reject. Give a short neutral reason (under 15 words).`;
 export type ModerationResult = { allow: boolean; reason: string };
 
 /**
- * Returns the model's verdict, or { allow: false } on any refusal, truncation,
+ * Returns the model's verdict, or { allow: false } on any block, truncation,
  * parse failure, or API error. Never throws.
  */
-export async function moderateIdea(text: string, client: Pick<Anthropic, 'messages'>): Promise<ModerationResult> {
+export async function moderateIdea(text: string, client: Pick<GoogleGenAI, 'models'>): Promise<ModerationResult> {
 	try {
-		const response = await client.messages.parse(
-			{
-				model: MODERATION_MODEL,
-				max_tokens: 4096,
-				output_config: { effort: 'low', format: zodOutputFormat(Verdict) },
-				system: POLICY,
-				messages: [{ role: 'user', content: `<idea>${text.replaceAll('<', '‹').replaceAll('>', '›')}</idea>` }],
+		const response = await client.models.generateContent({
+			model: MODERATION_MODEL,
+			contents: `<idea>${text.replaceAll('<', '‹').replaceAll('>', '›')}</idea>`,
+			config: {
+				systemInstruction: POLICY,
+				responseMimeType: 'application/json',
+				responseJsonSchema: VERDICT_SCHEMA,
+				thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+				maxOutputTokens: 2048,
+				httpOptions: { timeout: 15_000 },
 			},
-			{ timeout: 15_000, maxRetries: 1 },
-		);
-		if (response.stop_reason !== 'end_turn') {
-			return { allow: false, reason: `stopped: ${response.stop_reason}` };
+		});
+		if (response.promptFeedback?.blockReason) {
+			return { allow: false, reason: `blocked: ${response.promptFeedback.blockReason}` };
 		}
-		const verdict = response.parsed_output;
-		if (!verdict) return { allow: false, reason: 'no verdict' };
-		return { allow: verdict.allow === true, reason: verdict.reason.slice(0, 200) };
+		const finish = response.candidates?.[0]?.finishReason;
+		if (finish !== FinishReason.STOP) return { allow: false, reason: `stopped: ${finish ?? 'none'}` };
+		let raw: unknown;
+		try {
+			raw = JSON.parse(response.text ?? '');
+		} catch {
+			return { allow: false, reason: 'unparseable verdict' };
+		}
+		const verdict = Verdict.safeParse(raw);
+		if (!verdict.success) return { allow: false, reason: 'invalid verdict' };
+		return { allow: verdict.data.allow === true, reason: verdict.data.reason.slice(0, 200) };
 	} catch (error) {
-		if (error instanceof Anthropic.RateLimitError) return { allow: false, reason: 'moderation rate limited' };
-		if (error instanceof Anthropic.APIError) return { allow: false, reason: `moderation API error ${error.status}` };
+		if (error instanceof ApiError) return { allow: false, reason: `moderation API error ${error.status}` };
 		return { allow: false, reason: 'moderation unavailable' };
 	}
 }
