@@ -18,10 +18,10 @@ export const site = {
 	listenbrainz: 'chiefash',
 	// Optional link for the Strava heatmap, e.g. 'https://www.strava.com/athletes/12345'.
 	strava: '',
-	tagline: 'Full-stack engineer. Here to enjoy building and breaking stuff.',
+	tagline: 'SDE-2 at Alphanso Wealth. Starting to build in public.',
 	description:
-		'Arshpreet Singh is a full-stack engineer in Delhi, India, building products at Alphanso.AI.',
-	location: 'Delhi, India',
+		'Arshpreet Singh is an SDE-2 at Alphanso Wealth in Gurgaon, India, starting to build in public.',
+	location: 'Gurgaon, India',
 	email: 'arshpreets2807@gmail.com',
 	// TODO: set the real production URL once deployed (used for sitemap, RSS, OG tags).
 	url: 'https://arsh-craft.vercel.app',
@@ -32,7 +32,7 @@ export const site = {
 export const roles = ['full-stack apps', 'backend systems', 'web3 experiments', 'things that break'];
 
 // Current status pill in the hero.
-export const status = { text: 'Building at Alphanso.AI', href: 'https://alphanso.ai/' };
+export const status = { text: 'Building at Alphanso Wealth', href: 'https://alphanso.ai/' };
 
 // About section. Plain strings render as text; objects render as hover-card keywords
 // that pop up an image (and link, if href is set).
@@ -45,21 +45,28 @@ export const about: Paragraph[] = [
 	[
 		"Hey, I'm ",
 		{ text: 'Arshpreet', image: '/hover/me.jpg', alt: 'Photo of Arshpreet' },
-		'. I’m a full-stack engineer at ',
+		'. I’m an SDE-2 at ',
 		{
-			text: 'Alphanso.AI',
+			text: 'Alphanso Wealth',
 			image: '/hover/alphanso.svg',
-			alt: 'A look at the product I work on at Alphanso.AI',
+			alt: 'A look at the product I work on at Alphanso Wealth',
 			href: 'https://alphanso.ai/',
 		},
 		', based in ',
-		{ text: 'Delhi', image: '/hover/delhi.svg', alt: 'A street in Delhi' },
+		{ text: 'Gurgaon', image: '/hover/gurgaon.svg', alt: 'A street in Gurgaon' },
 		'. I like owning a feature end to end, from the database schema to the last pixel.',
 	],
 	[
-		'Lately I’ve been digging into web3 and blockchains, contributing to open source, and slowly winning my fight with frontend. Mostly I’m here to enjoy ',
-		{ text: 'building and breaking stuff', image: '/hover/breaking.svg', alt: 'Something mid-way through breaking' },
-		'.',
+		'Most days that means a terminal open in Neovim and a steady trail of blue dots on the heatmap below. Side projects? Plenty of ideas, zero repos (so far), which is why the projects section is ',
+		{ text: 'taking pitches', image: '/hover/breaking.svg', alt: 'Something mid-way through breaking', href: '/projects' },
+		'. I’ve always meant to build in public and never quite did. This site is me finally starting.',
+	],
+	[
+		'Away from the keyboard I’m usually on a badminton court, out for a ',
+		{ text: 'run', image: '/hover/strava-pr.png', alt: 'Strava personal record: half-marathon in 2:21:22, 6:42 per km', href: '#strava' },
+		', reading something from the ',
+		{ text: 'bookshelf', image: '/hover/books.svg', alt: 'A few books from my shelf', href: '#bookshelf' },
+		', or losing a few too many rounds of Valorant.',
 	],
 	[
 		'Want the formal version? Grab my ',
@@ -103,12 +110,12 @@ export type Job = {
 
 export const experience: Job[] = [
 	{
-		role: 'Full-stack engineer',
-		company: 'Alphanso.AI',
+		role: 'SDE-2',
+		company: 'Alphanso Wealth',
 		href: 'https://alphanso.ai/',
 		start: 'TODO start date', // TODO: e.g. 'Jan 2025'
 		end: 'Present',
-		summary: 'TODO: one line on what you build at Alphanso.AI.',
+		summary: 'TODO: one line on what you build at Alphanso Wealth.',
 		// TODO: 2-4 concrete things you shipped, plus the tools you use there.
 		highlights: [],
 		stack: [],
