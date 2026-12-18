@@ -49,23 +49,23 @@ export const about: Paragraph[] = [
 		{
 			text: 'Alphanso Wealth',
 			image: '/hover/alphanso.svg',
-			alt: 'A look at the product I work on at Alphanso Wealth',
+			alt: 'Alphanso logo: wealth advisory for modern age',
 			href: 'https://alphanso.ai/',
 		},
 		', based in ',
-		{ text: 'Gurgaon', image: '/hover/gurgaon.svg', alt: 'A street in Gurgaon' },
+		{ text: 'Gurgaon', image: '/hover/gurgaon.jpg', alt: 'DLF Cyber City, Gurgaon: glass office towers along the expressway (photo: Tarun4u, CC BY-SA 4.0)' },
 		'. I like owning a feature end to end, from the database schema to the last pixel.',
 	],
 	[
 		'Most days that means a terminal open in Neovim and a steady trail of blue dots on the heatmap below. Side projects? Plenty of ideas, zero repos (so far), which is why the projects section is ',
-		{ text: 'taking pitches', image: '/hover/breaking.svg', alt: 'Something mid-way through breaking', href: '/projects' },
+		{ text: 'taking pitches', image: '/hover/pitches.svg', alt: 'The projects idea board: This Space For Rent (1 Good Idea)', href: '/projects' },
 		'. I’ve always meant to build in public and never quite did. This site is me finally starting.',
 	],
 	[
 		'Away from the keyboard I’m usually on a badminton court, out for a ',
 		{ text: 'run', image: '/hover/strava-pr.png', alt: 'Strava personal record: half-marathon in 2:21:22, 6:42 per km', href: '#strava' },
 		', reading something from the ',
-		{ text: 'bookshelf', image: '/hover/books.svg', alt: 'A few books from my shelf', href: '#bookshelf' },
+		{ text: 'bookshelf', image: '/hover/books.svg', alt: 'My bookshelf: two Agatha Christies, The Kite Runner, Atomic Habits and Ikigai', href: '#bookshelf' },
 		', or losing a few too many rounds of Valorant.',
 	],
 	[
