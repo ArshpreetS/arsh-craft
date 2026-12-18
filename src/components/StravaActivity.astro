@@ -1,0 +1,128 @@
+---
+// Strava year heatmap (Personal section). Each active day shows the icon of its main sport,
+// shaded by time moving. Hidden until the STRAVA_* env vars are set. See src/lib/strava.ts.
+import { site } from '../data/site';
+import { getStravaActivity } from '../lib/strava';
+import { fmtDate, toWeeks } from '../lib/calendar';
+import { brandIcon } from '../lib/brand-icons';
+import Icon from './Icon.astro';
+import '../styles/heatmap.css';
+
+const st = await getStravaActivity();
+const { weeks, months } = toWeeks(st?.days ?? []);
+const logo = brandIcon('siStrava');
+
+const dur = (min: number) => {
+	const m = Math.round(min);
+	return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`;
+};
+const km = (n: number) => `${n.toFixed(n < 10 ? 1 : 0)} km`;
+
+const stats = st
+	? [
+			{ label: 'Activities', value: st.activities.toLocaleString(), hint: 'past year' },
+			{ label: 'Distance', value: Math.round(st.km).toLocaleString(), hint: 'km' },
+			{ label: 'Moving time', value: Math.round(st.hours).toLocaleString(), hint: 'hours' },
+			{ label: 'Longest streak', value: st.longestStreak, hint: st.longestStreak === 1 ? 'day' : 'days' },
+		]
+	: [];
+---
+
+{
+	st && (
+		<section class="mb-10" aria-labelledby="strava">
+			<div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+				<h3 id="strava" class="flex items-center gap-2 font-semibold">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="#FC4C02" aria-hidden="true">
+						<path d={logo.path} />
+					</svg>
+					On the move
+				</h3>
+				{site.strava && (
+					<a href={site.strava} target="_blank" rel="noopener" class="group inline-flex items-center gap-1 text-sm font-medium">
+						Follow on Strava
+						<Icon name="arrow-up-right" size={14} class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+					</a>
+				)}
+			</div>
+			<p class="text-muted">Runs, rides and everything in between from the past year.</p>
+
+			<dl class="mt-6 grid grid-cols-2 gap-y-6 sm:grid-cols-4">
+				{stats.map((s, i) => (
+					<div
+						class:list={[
+							'py-1',
+							i % 2 === 1 && 'border-l border-line pl-4',
+							i === 2 && 'sm:border-l sm:border-line sm:pl-4',
+						]}
+					>
+						<dt class="text-sm text-muted">{s.label}</dt>
+						<dd class="mt-2 text-3xl font-semibold tabular-nums">
+							{s.value}
+							<span class="ml-1 text-xs font-normal text-muted">{s.hint}</span>
+						</dd>
+					</div>
+				))}
+			</dl>
+
+			<div class="mt-6 overflow-x-auto pb-2" data-hm-scroll>
+				<div class="min-w-[680px]" data-hm="orange" aria-hidden="true">
+					<div class="hm-months" style={`grid-template-columns: repeat(${weeks.length}, minmax(0, 1fr))`}>
+						{months.map((m) => (
+							<span style={`grid-column: ${m.col + 1}`}>{m.label}</span>
+						))}
+					</div>
+					<div class="hm-grid" style={`grid-template-columns: repeat(${weeks.length}, minmax(0, 1fr))`} data-hm-grid>
+						{weeks.map((w, col) =>
+							Array.from({ length: 7 }, (_, row) => {
+								const d = w[row];
+								if (!d) return <span class="hm-cell is-empty" />;
+								const day = fmtDate(d.date, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB');
+								const what = d.parts.length
+									? d.parts
+											.map((p) => `${p.sport.emoji} ${p.sport.label}${p.km >= 0.1 ? ` ${km(p.km)}` : ''} · ${dur(p.minutes)}`)
+											.join(' + ')
+									: 'Rest day';
+								return (
+									<span
+										class:list={['hm-cell', d.sport && 'is-emoji']}
+										data-level={d.level}
+										data-tip={`${day}: ${what}`}
+										style={`--col:${col}`}
+									>
+										{d.sport?.emoji}
+									</span>
+								);
+							}),
+						)}
+					</div>
+				</div>
+			</div>
+
+			<div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted" aria-hidden="true">
+				<span class="flex items-center gap-1.5">
+					Less
+					{[0, 1, 2, 3, 4].map((l) => (
+						<span class="hm-cell hm-key" data-hm="orange" data-level={l} />
+					))}
+					More
+				</span>
+				{st.sports.map((s) => (
+					<span class="flex items-center gap-1">
+						{s.emoji} {s.label}
+					</span>
+				))}
+			</div>
+			<p class="sr-only">
+				{st.activities} Strava activities in the past year: {Math.round(st.km)} kilometres over {Math.round(st.hours)}{' '}
+				hours of moving time, on {st.activeDays} days. Longest streak {st.longestStreak} days. Sports:{' '}
+				{st.sports.map((s) => s.label).join(', ')}.
+			</p>
+		</section>
+	)
+}
+
+<script>
+	import { initHeatmaps } from '../lib/heatmap-client';
+	document.addEventListener('astro:page-load', initHeatmaps);
+</script>

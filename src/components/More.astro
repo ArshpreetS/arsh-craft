@@ -2,6 +2,7 @@
 import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
 import Bookshelf from './Bookshelf.astro';
+import StravaActivity from './StravaActivity.astro';
 import { more, quote } from '../data/site';
 ---
 
@@ -10,9 +11,12 @@ import { more, quote } from '../data/site';
 		<section aria-labelledby={`more-${g.group.toLowerCase()}`} class="mt-20">
 			<SectionHeading icon={g.icon} title={g.group} id={`more-${g.group.toLowerCase()}`} />
 			{g.group === 'Personal' && (
-				<div class="mb-8">
-					<Bookshelf />
-				</div>
+				<>
+					<StravaActivity />
+					<div class="mb-8">
+						<Bookshelf />
+					</div>
+				</>
 			)}
 			<ul class="space-y-3">
 				{g.items.map((m) => (
