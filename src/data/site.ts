@@ -44,7 +44,7 @@ export type Paragraph = (string | Keyword)[];
 export const about: Paragraph[] = [
 	[
 		"Hey, I'm ",
-		{ text: 'Arshpreet', image: '/hover/me.svg', alt: 'Photo of Arshpreet' },
+		{ text: 'Arshpreet', image: '/hover/me.jpg', alt: 'Photo of Arshpreet' },
 		'. I’m a full-stack engineer at ',
 		{
 			text: 'Alphanso.AI',
