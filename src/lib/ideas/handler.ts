@@ -77,7 +77,7 @@ export function createHandlers(deps: Deps) {
 		}
 
 		const checked = prefilter(body.text);
-		if (!checked.ok) return json(422, { error: checked.error });
+		if ('error' in checked) return json(422, { error: checked.error });
 
 		const ip = (request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? 'unknown').split(',')[0].trim();
 		if (limited(ip)) return json(429, { error: 'Easy there, idea machine. Try again in a few minutes.' });
