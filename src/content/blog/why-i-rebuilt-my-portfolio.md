@@ -9,7 +9,7 @@ draft: true
 > **Draft template.** This post only shows on your local dev server (`npm run dev`).
 > Rewrite it in your own words, then set `draft: false` to publish.
 
-My [first portfolio](/projects/yap) was a React app with GSAP animations. It worked, but it shipped a lot of JavaScript to say "hi".
+My first portfolio was a React app with GSAP animations. It worked, but it shipped a lot of JavaScript to say "hi".
 
 ## What I wanted this time
 

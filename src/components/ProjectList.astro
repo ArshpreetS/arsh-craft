@@ -2,6 +2,7 @@
 // Projects in a grid or compact list. The list/grid choice is remembered across visits.
 import type { CollectionEntry } from 'astro:content';
 import ProjectCard from './ProjectCard.astro';
+import ProjectsEmpty from './ProjectsEmpty.astro';
 
 interface Props {
 	projects: CollectionEntry<'projects'>[];
@@ -12,6 +13,8 @@ interface Props {
 const { projects, headingLevel, toggleInHeading = false } = Astro.props;
 ---
 
+{projects.length === 0 ? <ProjectsEmpty headingLevel={headingLevel} /> : (
+<>
 <div class:list={['mb-6 flex justify-end', toggleInHeading && '-mt-[4.6rem] mb-8']}>
 	<div class="inline-flex rounded-full border border-line bg-card p-1" role="group" aria-label="Project layout">
 		<button type="button" data-view-btn="grid" aria-pressed="true" class="view-btn" aria-label="Grid view">
@@ -32,6 +35,8 @@ const { projects, headingLevel, toggleInHeading = false } = Astro.props;
 <div data-projects data-view="grid" class="projects">
 	{projects.map((p, i) => <ProjectCard project={p} eager={i < 2} headingLevel={headingLevel} />)}
 </div>
+</>
+)}
 
 <style>
 	.view-btn {

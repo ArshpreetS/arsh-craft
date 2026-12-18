@@ -42,6 +42,7 @@ const personLd = {
 	<section aria-labelledby="projects" class="mt-24">
 		<SectionHeading icon="folder" title="Projects" id="projects" />
 		<ProjectList projects={projects.slice(0, 4)} toggleInHeading />
+{projects.length > 0 && (
 		<div class="mt-10 text-center">
 			<a
 				href="/projects"
@@ -50,6 +51,7 @@ const personLd = {
 				Show all projects
 			</a>
 		</div>
+)}
 	</section>
 
 	<Experience />

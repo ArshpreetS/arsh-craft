@@ -1,0 +1,107 @@
+---
+// Shown while there are no projects yet: two empty ghost cards and an honest, slightly sheepish note.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const { headingLevel = 3 } = Astro.props as { headingLevel?: 2 | 3 };
+const H = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<div class="pe relative overflow-hidden rounded-3xl border border-dashed border-line bg-card px-6 py-12 sm:px-12 sm:py-16">
+	<!-- blueprint grid -->
+	<div class="pe-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+	<!-- ghost cards assembling in the background -->
+	<div class="pointer-events-none absolute inset-x-6 top-6 hidden gap-4 opacity-70 sm:grid sm:grid-cols-2" aria-hidden="true">
+		{
+			[0, 1].map((i) => (
+				<div class="pe-card rounded-2xl border border-line bg-bg p-3" style={`--d:${i * 400}ms`}>
+					<div class="pe-shimmer aspect-[16/7] rounded-xl" />
+					<div class="pe-shimmer mt-3 h-3 w-2/3 rounded-full" />
+					<div class="pe-shimmer mt-2 h-2.5 w-1/2 rounded-full" />
+				</div>
+			))
+		}
+	</div>
+
+	<div class="relative mx-auto max-w-md text-center sm:mt-40">
+		<p class="inline-flex items-center gap-2 rounded-full border border-line bg-bg px-3 py-1 font-mono text-xs text-muted">
+			<span class="pe-dot size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+			status: TODO
+		</p>
+		<H class="mt-5 font-display text-4xl italic">Zero projects. Infinite ideas.</H>
+		<p class="mt-3 text-muted">
+			Not "polishing". Not "almost done". I just haven't started yet 😅 The ideas are all here, living rent-free in my
+			head. This spot is reserved for the first one brave enough to move out.
+		</p>
+		<p class="pe-term mt-6 inline-block text-left font-mono text-sm text-muted" aria-hidden="true">
+			<span class="text-accent-ink">$</span> ls ~/projects<br />
+			total 0<span class="pe-caret">▍</span>
+		</p>
+		<a
+			href={`https://github.com/${site.handle}`}
+			target="_blank"
+			rel="noopener"
+			class="group mt-6 flex w-fit mx-auto items-center gap-2 rounded-lg border border-line bg-bg px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:border-fg/30"
+		>
+			<Icon name="github" size={16} /> Meanwhile, on GitHub
+			<Icon name="arrow-up-right" size={14} class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+		</a>
+	</div>
+</div>
+
+<style>
+	.pe-grid {
+		background-image:
+			linear-gradient(to right, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px),
+			linear-gradient(to bottom, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px);
+		background-size: 24px 24px;
+		mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+	}
+	/* cards fade toward the text so it stays readable */
+	.pe-card {
+		mask-image: linear-gradient(to bottom, black 40%, transparent);
+		animation: pe-float 6s ease-in-out infinite;
+		animation-delay: var(--d);
+	}
+	.pe-shimmer {
+		background: linear-gradient(90deg, var(--line) 0%, color-mix(in oklab, var(--line) 40%, var(--bg)) 50%, var(--line) 100%);
+		background-size: 200% 100%;
+		animation: pe-shimmer 1.8s linear infinite;
+	}
+	.pe-dot {
+		animation: pe-pulse 1.6s ease-in-out infinite;
+	}
+	.pe-caret {
+		margin-left: 2px;
+		animation: pe-blink 1s steps(1) infinite;
+	}
+	@keyframes pe-shimmer {
+		to {
+			background-position: -200% 0;
+		}
+	}
+	@keyframes pe-float {
+		50% {
+			transform: translateY(-6px);
+		}
+	}
+	@keyframes pe-pulse {
+		50% {
+			opacity: 0.3;
+		}
+	}
+	@keyframes pe-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pe-card,
+		.pe-shimmer,
+		.pe-dot,
+		.pe-caret {
+			animation: none;
+		}
+	}
+</style>

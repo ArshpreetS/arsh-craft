@@ -9,9 +9,9 @@ const projects = await getProjects();
 <Layout title="Projects" description="Things Arshpreet Singh has built, is building, and has broken along the way.">
 	<header>
 		<p class="font-mono text-xs tracking-[0.25em] text-muted uppercase">Projects</p>
-		<h1 class="mt-2 font-display italic text-5xl">Things I've built</h1>
+		<h1 class="mt-2 font-display italic text-5xl">{projects.length > 0 ? "Things I've built" : "Things I'll build"}</h1>
 		<p class="mt-4 max-w-xl text-lg text-muted">
-			Side projects, experiments and the occasional thing that ships. {projects.length} so far.
+			Side projects, experiments and the occasional thing that ships.{projects.length > 0 ? ` ${projects.length} so far.` : ' Eventually.'}
 		</p>
 	</header>
 	<div class="mt-12">
