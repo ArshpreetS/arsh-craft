@@ -222,3 +222,16 @@ export type IconName =
 	| 'github'
 	| 'linkedin'
 	| 'arrow-up-right' | 'user' | 'code' | 'briefcase' | 'quote' | 'wrench' | 'sparkles' | 'calendar' | 'arrow-right' | 'volume' | 'volume-off';
+
+// "Roll a random idea 🎲" on the projects billboard prefills the input with one of these.
+// They're my own prompts to get visitors started, not visitor submissions. Edit freely.
+export const ideaPrompts: string[] = [
+	'A Chrome extension that hides YouTube Shorts until 9pm',
+	'A CLI that writes my standup from yesterday\'s git log',
+	'A bot that roasts my Strava pace every Monday',
+	'An app that picks which Agatha Christie I should read next',
+	'A VS Code extension that hides Twitter when a build is running',
+	'A badminton scorekeeper that runs on a smartwatch',
+	'A terminal game where you deploy to prod and pray',
+	'A browser tab that waters my plants (somehow)',
+];

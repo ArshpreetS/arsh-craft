@@ -1,107 +1,268 @@
 ---
-// Shown while there are no projects yet: two empty ghost cards and an honest, slightly sheepish note.
-import Icon from './Icon.astro';
-import { site } from '../data/site';
+// Shown while there are no projects yet: an idea billboard. Visitors pitch what I should build;
+// /api/ideas runs a safety check and pins approved ideas to a shared wall (Vercel Blob).
+import { site, ideaPrompts } from '../data/site';
 
 const { headingLevel = 3 } = Astro.props as { headingLevel?: 2 | 3 };
 const H = `h${headingLevel}` as 'h2' | 'h3';
 ---
 
-<div class="pe relative overflow-hidden rounded-3xl border border-dashed border-line bg-card px-6 py-12 sm:px-12 sm:py-16">
-	<!-- blueprint grid -->
-	<div class="pe-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
-
-	<!-- ghost cards assembling in the background -->
-	<div class="pointer-events-none absolute inset-x-6 top-6 hidden gap-4 opacity-70 sm:grid sm:grid-cols-2" aria-hidden="true">
-		{
-			[0, 1].map((i) => (
-				<div class="pe-card rounded-2xl border border-line bg-bg p-3" style={`--d:${i * 400}ms`}>
-					<div class="pe-shimmer aspect-[16/7] rounded-xl" />
-					<div class="pe-shimmer mt-3 h-3 w-2/3 rounded-full" />
-					<div class="pe-shimmer mt-2 h-2.5 w-1/2 rounded-full" />
-				</div>
-			))
-		}
+<div class="ib rounded-3xl p-6 sm:p-10" data-idea-board data-prompts={JSON.stringify(ideaPrompts)}>
+	<div class="flex items-center justify-between gap-4">
+		<p class="font-mono text-xs ib-muted">~/projects</p>
+		<p class="ib-pill inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-xs">
+			<span class="ib-dot size-1.5 rounded-full" aria-hidden="true"></span>
+			space available
+		</p>
 	</div>
 
-	<div class="relative mx-auto max-w-md text-center sm:mt-40">
-		<p class="inline-flex items-center gap-2 rounded-full border border-line bg-bg px-3 py-1 font-mono text-xs text-muted">
-			<span class="pe-dot size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
-			status: TODO
-		</p>
-		<H class="mt-5 font-display text-4xl italic">Zero projects. Infinite ideas.</H>
-		<p class="mt-3 text-muted">
-			Not "polishing". Not "almost done". I just haven't started yet 😅 The ideas are all here, living rent-free in my
-			head. This spot is reserved for the first one brave enough to move out.
-		</p>
-		<p class="pe-term mt-6 inline-block text-left font-mono text-sm text-muted" aria-hidden="true">
-			<span class="text-accent-ink">$</span> ls ~/projects<br />
-			total 0<span class="pe-caret">▍</span>
-		</p>
-		<a
-			href={`https://github.com/${site.handle}`}
-			target="_blank"
-			rel="noopener"
-			class="group mt-6 flex w-fit mx-auto items-center gap-2 rounded-lg border border-line bg-bg px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:border-fg/30"
-		>
-			<Icon name="github" size={16} /> Meanwhile, on GitHub
-			<Icon name="arrow-up-right" size={14} class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-		</a>
+	<H class="mt-6 font-display text-4xl italic sm:text-5xl">This Space For Rent <span class="ib-muted">(1 Good Idea)</span></H>
+	<p class="mt-3 max-w-xl ib-muted">
+		I haven't built anything here yet, so this section is officially open to pitches. Drop what I should build first:
+	</p>
+
+	<form class="ib-form mt-6 flex flex-col gap-3 sm:flex-row" data-idea-form novalidate>
+		<label class="ib-input flex flex-1 items-center gap-2 rounded-xl px-4 py-3 font-mono text-sm">
+			<span class="ib-prompt" aria-hidden="true">&gt;</span>
+			<span class="sr-only">Your project idea</span>
+			<input
+				name="text"
+				type="text"
+				maxlength="140"
+				autocomplete="off"
+				placeholder="suggest_project --e.g. a Chrome extension that..."
+				class="w-full bg-transparent outline-none placeholder:text-[var(--ib-muted)]"
+				data-idea-input
+			/>
+		</label>
+		<button type="submit" class="ib-btn rounded-xl px-5 py-3 text-sm font-semibold" data-idea-submit>Pin Idea</button>
+	</form>
+	<p class="mt-2 min-h-5 font-mono text-xs ib-muted" role="status" aria-live="polite" data-idea-status></p>
+
+	<ul class="mt-6 grid gap-3 sm:grid-cols-2" data-idea-list aria-label="Pinned ideas">
+		<li class="ib-card ib-open rounded-2xl p-4" data-open-slot>
+			<p>Your own project? Let's build something together.</p>
+			<p class="mt-3 font-mono text-xs ib-muted">
+				<a class="underline decoration-dotted underline-offset-4 hover:text-[var(--ib-fg)]" href={`mailto:${site.email}`}>open_slot</a> · available
+			</p>
+		</li>
+	</ul>
+
+	<template data-idea-tpl>
+		<li class="ib-card rounded-2xl p-4">
+			<p data-text></p>
+			<p class="mt-3 font-mono text-xs ib-muted"><span data-who></span> · <span data-when>pinned</span></p>
+		</li>
+	</template>
+
+	<div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm ib-line">
+		<p class="ib-muted">0 shipped so far — yours could be #1.</p>
+		<button type="button" class="ib-roll font-mono text-xs" data-idea-roll>Roll a random idea 🎲</button>
 	</div>
 </div>
 
 <style>
-	.pe-grid {
-		background-image:
-			linear-gradient(to right, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px),
-			linear-gradient(to bottom, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px);
-		background-size: 24px 24px;
-		mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+	/* Always-dark "billboard", in both site themes. */
+	.ib {
+		--ib-bg: #111113;
+		--ib-fg: #f4f4f5;
+		--ib-muted: #a1a1aa;
+		--ib-line: rgb(255 255 255 / 0.1);
+		background:
+			radial-gradient(120% 80% at 100% 0%, rgb(234 88 12 / 0.12), transparent 60%),
+			var(--ib-bg);
+		color: var(--ib-fg);
+		border: 1px solid var(--ib-line);
 	}
-	/* cards fade toward the text so it stays readable */
-	.pe-card {
-		mask-image: linear-gradient(to bottom, black 40%, transparent);
-		animation: pe-float 6s ease-in-out infinite;
-		animation-delay: var(--d);
+	.ib-muted {
+		color: var(--ib-muted);
 	}
-	.pe-shimmer {
-		background: linear-gradient(90deg, var(--line) 0%, color-mix(in oklab, var(--line) 40%, var(--bg)) 50%, var(--line) 100%);
-		background-size: 200% 100%;
-		animation: pe-shimmer 1.8s linear infinite;
+	.ib-line {
+		border-color: var(--ib-line);
 	}
-	.pe-dot {
-		animation: pe-pulse 1.6s ease-in-out infinite;
+	.ib-pill {
+		color: #6ee7b7;
+		background: rgb(16 185 129 / 0.12);
+		border: 1px solid rgb(16 185 129 / 0.3);
 	}
-	.pe-caret {
-		margin-left: 2px;
-		animation: pe-blink 1s steps(1) infinite;
+	.ib-dot {
+		background: #34d399;
+		animation: ib-pulse 1.6s ease-in-out infinite;
 	}
-	@keyframes pe-shimmer {
-		to {
-			background-position: -200% 0;
+	.ib-input {
+		background: rgb(255 255 255 / 0.04);
+		border: 1px solid var(--ib-line);
+		transition: border-color 0.2s;
+	}
+	.ib-input:focus-within {
+		border-color: #fb923c;
+	}
+	.ib-prompt {
+		color: #fb923c;
+	}
+	.ib-btn {
+		background: var(--ib-fg);
+		color: #111113;
+		transition: background 0.2s, transform 0.2s;
+	}
+	.ib-btn:hover:not(:disabled) {
+		background: #fb923c;
+	}
+	.ib-btn:active:not(:disabled) {
+		transform: translateY(1px);
+	}
+	.ib-btn:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
+	.ib-card {
+		background: rgb(255 255 255 / 0.04);
+		border: 1px solid var(--ib-line);
+	}
+	.ib-card.is-new {
+		animation: ib-pin 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+		border-color: rgb(251 146 60 / 0.6);
+	}
+	.ib-open {
+		border-style: dashed;
+	}
+	.ib-roll {
+		color: var(--ib-muted);
+		transition: color 0.2s;
+	}
+	.ib-roll:hover {
+		color: var(--ib-fg);
+	}
+	.ib-status-err {
+		color: #fca5a5;
+	}
+	.ib-status-ok {
+		color: #6ee7b7;
+	}
+	@keyframes ib-pulse {
+		50% {
+			opacity: 0.35;
 		}
 	}
-	@keyframes pe-float {
-		50% {
-			transform: translateY(-6px);
-		}
-	}
-	@keyframes pe-pulse {
-		50% {
-			opacity: 0.3;
-		}
-	}
-	@keyframes pe-blink {
-		50% {
+	@keyframes ib-pin {
+		from {
 			opacity: 0;
+			transform: translateY(-8px) rotate(-1.5deg) scale(0.97);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.pe-card,
-		.pe-shimmer,
-		.pe-dot,
-		.pe-caret {
+		.ib-dot,
+		.ib-card.is-new {
 			animation: none;
 		}
 	}
 </style>
+
+<script>
+	type Idea = { id: string; n: number; text: string; pinnedAt: string };
+	const SHOWN = 5;
+	const visitor = (n: number) => `@visitor_${String(n).padStart(2, '0')}`;
+
+	function setup(root: HTMLElement) {
+		if (root.dataset.bound) return;
+		root.dataset.bound = '1';
+		const form = root.querySelector<HTMLFormElement>('[data-idea-form]')!;
+		const input = root.querySelector<HTMLInputElement>('[data-idea-input]')!;
+		const submit = root.querySelector<HTMLButtonElement>('[data-idea-submit]')!;
+		const status = root.querySelector<HTMLElement>('[data-idea-status]')!;
+		const list = root.querySelector<HTMLUListElement>('[data-idea-list]')!;
+		const openSlot = root.querySelector<HTMLLIElement>('[data-open-slot]')!;
+		const tpl = root.querySelector<HTMLTemplateElement>('[data-idea-tpl]')!;
+		const roll = root.querySelector<HTMLButtonElement>('[data-idea-roll]')!;
+		const prompts: string[] = JSON.parse(root.dataset.prompts ?? '[]');
+		let open = false;
+		let busy = false;
+
+		const say = (msg: string, kind: 'ok' | 'err' | '' = '') => {
+			status.textContent = msg;
+			status.classList.toggle('ib-status-err', kind === 'err');
+			status.classList.toggle('ib-status-ok', kind === 'ok');
+		};
+		const setEnabled = () => {
+			input.disabled = !open || busy;
+			submit.disabled = !open || busy;
+		};
+
+		function card(idea: Idea, fresh = false) {
+			const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+			li.querySelector('[data-text]')!.textContent = `“${idea.text}”`;
+			li.querySelector('[data-who]')!.textContent = visitor(idea.n);
+			li.querySelector('[data-when]')!.textContent = fresh ? 'pinned just now' : 'pinned';
+			li.dataset.id = idea.id;
+			if (fresh) li.classList.add('is-new');
+			return li;
+		}
+		function render(ideas: Idea[]) {
+			list.querySelectorAll('li[data-id]').forEach((li) => li.remove());
+			for (const idea of ideas.slice(0, SHOWN)) list.insertBefore(card(idea), openSlot);
+		}
+
+		async function load() {
+			try {
+				const res = await fetch('/api/ideas', { headers: { accept: 'application/json' } });
+				if (!res.ok) throw new Error(String(res.status));
+				const data = (await res.json()) as { ideas: Idea[]; open: boolean };
+				render(data.ideas ?? []);
+				open = !!data.open;
+				if (!open) say("Pinning isn't switched on yet. Check back soon!");
+			} catch {
+				open = false;
+				say('The idea wall opens once the site is live.');
+			}
+			setEnabled();
+		}
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const text = input.value.trim();
+			if (!open || busy) return;
+			if (text.length < 8) return say('A few more words, please.', 'err');
+			busy = true;
+			setEnabled();
+			say('Running it past the bouncer…');
+			try {
+				const res = await fetch('/api/ideas', {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify({ text }),
+				});
+				const data = await res.json().catch(() => ({}));
+				if (res.ok && data.idea) {
+					list.insertBefore(card(data.idea as Idea, true), list.firstElementChild);
+					const pinned = list.querySelectorAll('li[data-id]');
+					if (pinned.length > SHOWN) pinned[pinned.length - 1].remove();
+					input.value = '';
+					say(`Pinned as ${visitor(data.idea.n)}. Thanks for the idea!`, 'ok');
+				} else {
+					say(data.error ?? "Couldn't pin it just now. Try again in a moment.", 'err');
+				}
+			} catch {
+				say("Couldn't reach the wall. Check your connection?", 'err');
+			} finally {
+				busy = false;
+				setEnabled();
+				if (open) input.focus();
+			}
+		});
+
+		roll.addEventListener('click', () => {
+			if (!prompts.length) return;
+			let next = input.value;
+			while (prompts.length > 1 && next === input.value) next = prompts[Math.floor(Math.random() * prompts.length)];
+			input.value = next;
+			if (!input.disabled) input.focus();
+		});
+
+		setEnabled();
+		load();
+	}
+
+	document.addEventListener('astro:page-load', () => {
+		document.querySelectorAll<HTMLElement>('[data-idea-board]').forEach(setup);
+	});
+</script>
