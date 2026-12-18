@@ -5,7 +5,7 @@
 // Privacy: only date, sport type, distance and moving time are read. Never maps, routes,
 // coordinates or titles. Any failure returns null and the section hides itself.
 
-export type Sport = { key: string; label: string; emoji: string };
+export type Sport = { key: string; label: string; emoji: string; distance: boolean };
 
 export type StravaDay = {
 	date: string;
@@ -28,7 +28,9 @@ export type StravaActivity = {
 
 type RawActivity = { sport_type?: string; type?: string; start_date_local: string; distance: number; moving_time: number };
 
-const S = (key: string, label: string, emoji: string): Sport => ({ key, label, emoji });
+// Sports where distance means something; for the rest (badminton, gym…) it's GPS drift, so it's not shown.
+const DISTANCE = new Set(['run', 'ride', 'walk', 'hike', 'swim', 'water', 'snow', 'skate']);
+const S = (key: string, label: string, emoji: string): Sport => ({ key, label, emoji, distance: DISTANCE.has(key) });
 const SPORTS = {
 	run: S('run', 'Run', '🏃'),
 	ride: S('ride', 'Ride', '🚴'),
@@ -37,7 +39,8 @@ const SPORTS = {
 	swim: S('swim', 'Swim', '🏊'),
 	strength: S('strength', 'Strength', '🏋️'),
 	yoga: S('yoga', 'Yoga', '🧘'),
-	racket: S('racket', 'Racket sports', '🏸'),
+	badminton: S('badminton', 'Badminton', '🏸'),
+	racket: S('racket', 'Racket sports', '🎾'),
 	football: S('football', 'Football', '⚽'),
 	water: S('water', 'Paddle & row', '🚣'),
 	snow: S('snow', 'Snow', '🎿'),
@@ -55,7 +58,7 @@ const FAMILY: Record<string, Sport> = {
 	Walk: SPORTS.walk, Hike: SPORTS.hike, Swim: SPORTS.swim,
 	WeightTraining: SPORTS.strength, Crossfit: SPORTS.strength, HighIntensityIntervalTraining: SPORTS.strength,
 	Yoga: SPORTS.yoga, Pilates: SPORTS.yoga,
-	Badminton: SPORTS.racket, Tennis: SPORTS.racket, Squash: SPORTS.racket, TableTennis: SPORTS.racket,
+	Badminton: SPORTS.badminton, Tennis: SPORTS.racket, Squash: SPORTS.racket, TableTennis: SPORTS.racket,
 	Pickleball: SPORTS.racket, Racquetball: SPORTS.racket, Soccer: SPORTS.football,
 	Rowing: SPORTS.water, VirtualRow: SPORTS.water, Kayaking: SPORTS.water, Canoeing: SPORTS.water,
 	StandUpPaddling: SPORTS.water, Surfing: SPORTS.water, Kitesurf: SPORTS.water, Windsurf: SPORTS.water, Sail: SPORTS.water,
@@ -63,6 +66,9 @@ const FAMILY: Record<string, Sport> = {
 	RockClimbing: SPORTS.climb, Skateboard: SPORTS.skate, InlineSkate: SPORTS.skate, IceSkate: SPORTS.skate,
 	RollerSki: SPORTS.skate, Golf: SPORTS.golf,
 };
+// Strava sport types left off the site entirely (not counted in any stat).
+export const HIDDEN_SPORTS = new Set(['Walk']);
+
 export const sportFor = (t: string | undefined) => (t && FAMILY[t]) || SPORTS.other;
 
 // Shade by time moving that day (absolute, so a rest week doesn't make an easy day look huge).
@@ -87,7 +93,7 @@ export function summarize(raw: RawActivity[], today: string): StravaActivity {
 	for (const a of raw) {
 		// start_date_local is the athlete's wall-clock time, so a 5am run stays on its own day.
 		const d = byDate.get(a.start_date_local.slice(0, 10));
-		if (!d) continue;
+		if (!d || HIDDEN_SPORTS.has(a.sport_type ?? a.type ?? '')) continue;
 		activities++;
 		const sport = sportFor(a.sport_type ?? a.type);
 		const minutes = a.moving_time / 60;

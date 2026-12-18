@@ -10,14 +10,6 @@ import { more, quote } from '../data/site';
 	more.map((g) => (
 		<section aria-labelledby={`more-${g.group.toLowerCase()}`} class="mt-20">
 			<SectionHeading icon={g.icon} title={g.group} id={`more-${g.group.toLowerCase()}`} />
-			{g.group === 'Personal' && (
-				<>
-					<StravaActivity />
-					<div class="mb-8">
-						<Bookshelf />
-					</div>
-				</>
-			)}
 			{g.items.length > 0 && (
 			<ul class="space-y-3">
 				{g.items.map((m) => (
@@ -43,6 +35,16 @@ import { more, quote } from '../data/site';
 		</section>
 	))
 }
+
+<StravaActivity />
+
+<section aria-labelledby="bookshelf" class="mt-20">
+	<SectionHeading icon="book" title="Bookshelf" id="bookshelf">
+		<span class="text-muted">Agatha Christie, mostly</span>
+	</SectionHeading>
+	<Bookshelf />
+	<p class="mt-4 text-sm text-muted">Hover or tap a book to pull it off the shelf.</p>
+</section>
 
 <figure class="relative mt-24 overflow-hidden rounded-3xl border border-line px-8 pt-16 pb-10 sm:px-14">
 	<span

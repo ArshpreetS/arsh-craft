@@ -185,12 +185,6 @@ export const more: { group: string; icon: IconName; items: { title: string; desc
 		icon: 'code',
 		items: [{ title: 'Uses', description: 'Editor, terminal, hardware and the apps I reach for daily.', href: '/uses' }],
 	},
-	{
-		group: 'Personal',
-		icon: 'user',
-		// The bookshelf and Strava heatmap render here directly, so no link cards are needed.
-		items: [],
-	},
 ];
 
 export type Social = { label: string; href: string; icon: IconName };
@@ -229,6 +223,7 @@ export type IconName =
 	| 'mail'
 	| 'sun'
 	| 'moon'
+	| 'activity'
 	| 'github'
 	| 'linkedin'
 	| 'arrow-up-right' | 'user' | 'code' | 'briefcase' | 'quote' | 'wrench' | 'sparkles' | 'calendar' | 'arrow-right' | 'volume' | 'volume-off';

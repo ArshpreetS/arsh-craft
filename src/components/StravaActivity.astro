@@ -6,6 +6,7 @@ import { getStravaActivity } from '../lib/strava';
 import { fmtDate, toWeeks } from '../lib/calendar';
 import { brandIcon } from '../lib/brand-icons';
 import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
 import '../styles/heatmap.css';
 
 const st = await getStravaActivity();
@@ -30,24 +31,38 @@ const stats = st
 
 {
 	st && (
-		<section class="mb-10" aria-labelledby="strava">
-			<div class="mb-2 flex flex-wrap items-center justify-between gap-3">
-				<h3 id="strava" class="flex items-center gap-2 font-semibold">
-					<svg viewBox="0 0 24 24" width="18" height="18" fill="#FC4C02" aria-hidden="true">
-						<path d={logo.path} />
-					</svg>
-					On the move
-				</h3>
-				{site.strava && (
-					<a href={site.strava} target="_blank" rel="noopener" class="group inline-flex items-center gap-1 text-sm font-medium">
+		<section class="mt-20" aria-labelledby="strava">
+			<SectionHeading icon="activity" title="On the move" id="strava">
+				{site.strava ? (
+					<a href={site.strava} target="_blank" rel="noopener" class="group inline-flex items-center gap-1.5 text-sm font-medium">
+						<svg viewBox="0 0 24 24" width="14" height="14" fill="#FC4C02" aria-hidden="true">
+							<path d={logo.path} />
+						</svg>
 						Follow on Strava
 						<Icon name="arrow-up-right" size={14} class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 					</a>
+				) : (
+					<span class="inline-flex items-center gap-1.5 text-sm text-muted">
+						<svg viewBox="0 0 24 24" width="14" height="14" fill="#FC4C02" aria-hidden="true">
+							<path d={logo.path} />
+						</svg>
+						via Strava
+					</span>
 				)}
-			</div>
-			<p class="text-muted">Runs, rides and everything in between from the past year.</p>
+			</SectionHeading>
+			<p class="-mt-4 text-muted">Runs, rides and everything in between from the past year.</p>
 
-			<dl class="mt-6 grid grid-cols-2 gap-y-6 sm:grid-cols-4">
+			<div class="relative">
+				<!-- Handwritten note in the left margin, arrow draws itself on first view (wide screens) -->
+				<div class="move-note pointer-events-none absolute top-24 right-full mr-8 hidden -rotate-6 xl:block" aria-hidden="true" data-move-note>
+					<span class="block font-hand text-3xl leading-none whitespace-nowrap text-muted uppercase">Catch me</span>
+					<span class="block pl-3 font-hand text-3xl leading-tight whitespace-nowrap text-muted uppercase">if you can!</span>
+					<svg width="90" height="60" viewBox="0 0 90 60" fill="none" class="mt-1 ml-12 text-muted">
+						<path class="move-arrow" d="M6 4C8 30 30 50 80 48" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+						<path class="move-head" d="M70 39l11 9-12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+					</svg>
+				</div>
+			<dl class="mt-8 grid grid-cols-2 gap-y-6 sm:grid-cols-4">
 				{stats.map((s, i) => (
 					<div
 						class:list={[
@@ -80,7 +95,7 @@ const stats = st
 								const day = fmtDate(d.date, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB');
 								const what = d.parts.length
 									? d.parts
-											.map((p) => `${p.sport.emoji} ${p.sport.label}${p.km >= 0.1 ? ` ${km(p.km)}` : ''} · ${dur(p.minutes)}`)
+											.map((p) => `${p.sport.emoji} ${p.sport.label}${p.sport.distance && p.km >= 0.1 ? ` ${km(p.km)}` : ''} · ${dur(p.minutes)}`)
 											.join(' + ')
 									: 'Rest day';
 								return (
@@ -97,6 +112,8 @@ const stats = st
 						)}
 					</div>
 				</div>
+			</div>
+
 			</div>
 
 			<div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted" aria-hidden="true">
@@ -122,7 +139,61 @@ const stats = st
 	)
 }
 
+<style>
+	.move-arrow {
+		stroke-dasharray: 110;
+		stroke-dashoffset: 110;
+	}
+	.move-head {
+		opacity: 0;
+	}
+	.move-note.is-drawn .move-arrow {
+		animation: move-draw 900ms ease forwards;
+	}
+	.move-note.is-drawn .move-head {
+		animation: move-fade 200ms 800ms forwards;
+	}
+	@keyframes move-draw {
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes move-fade {
+		to {
+			opacity: 1;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.move-arrow {
+			stroke-dashoffset: 0;
+		}
+		.move-head {
+			opacity: 1;
+		}
+	}
+</style>
+
 <script>
 	import { initHeatmaps } from '../lib/heatmap-client';
-	document.addEventListener('astro:page-load', initHeatmaps);
+
+	function initMoveNote() {
+		const note = document.querySelector<HTMLElement>('[data-move-note]');
+		if (!note || note.dataset.bound) return;
+		note.dataset.bound = '1';
+		if (!('IntersectionObserver' in window)) return note.classList.add('is-drawn');
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((e) => e.isIntersecting)) return;
+				io.disconnect();
+				note.classList.add('is-drawn');
+			},
+			{ threshold: 0.6 },
+		);
+		io.observe(note);
+	}
+
+	document.addEventListener('astro:page-load', () => {
+		initHeatmaps();
+		initMoveNote();
+	});
 </script>
