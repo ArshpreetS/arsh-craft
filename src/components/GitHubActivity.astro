@@ -2,38 +2,29 @@
 import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
 import { site } from '../data/site';
-import { getGitHubActivity, type Day } from '../lib/github';
+import { getGitHubActivity } from '../lib/github';
+import { fmtDate, toWeeks } from '../lib/calendar';
+import '../styles/heatmap.css';
 
-const gh = await getGitHubActivity(site.handle);
+const gh = await getGitHubActivity(site.githubAccounts);
 
-const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
-	new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', ...opts });
+const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) => fmtDate(iso, opts);
+const { weeks, months } = toWeeks(gh?.days ?? []);
 
-// Lay days out as week columns (Sun..Sat), padding the first week.
-let weeks: (Day | null)[][] = [];
-let months: { col: number; label: string }[] = [];
-if (gh) {
-	const firstDow = new Date(`${gh.days[0].date}T00:00:00Z`).getUTCDay();
-	const cells: (Day | null)[] = [...Array(firstDow).fill(null), ...gh.days];
-	for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-	weeks.forEach((w, col) => {
-		const first = w.find((d) => d && d.date.endsWith('-01')) ?? (col === 0 ? w.find(Boolean) : undefined);
-		if (first) months.push({ col, label: fmt(first.date, { month: 'short' }) });
-	});
-	// Drop a month label that would collide with the next one.
-	months = months.filter((m, i) => !months[i + 1] || months[i + 1].col - m.col >= 3);
-}
+// Days you created a repo get a little emoji instead of a number (picked by date, so stable).
+const EMOJI = ['💥', '☄️', '⚡', '🚀', '✨', '🌀', '🎮', '👾', '🤖', '🪸'];
+const emojiFor = (date: string) => EMOJI[[...date].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % EMOJI.length];
 
 const stats = gh
 	? [
-			{ label: 'Contributions', value: gh.total.toLocaleString(), hint: 'last 12 months' },
-			{ label: 'Active days', value: gh.activeDays, hint: 'in 12 months' },
 			{ label: 'Longest streak', value: gh.longestStreak, hint: gh.longestStreak === 1 ? 'day' : 'days' },
+			{ label: 'Active days', value: gh.activeDays, hint: 'past year' },
 			{
 				label: 'Busiest day',
 				value: gh.busiest?.count ?? 0,
-				hint: gh.busiest ? fmt(gh.busiest.date, { month: 'short', day: 'numeric' }) : '—',
+				hint: gh.busiest ? fmt(gh.busiest.date, { month: 'short', day: 'numeric' }) : '',
 			},
+			{ label: 'Total contributions', value: gh.total.toLocaleString(), hint: 'past year' },
 		]
 	: [];
 ---
@@ -41,53 +32,74 @@ const stats = gh
 {
 	gh && (
 		<section aria-labelledby="github" class="mt-24">
-			<SectionHeading icon="github" title="GitHub activity" id="github" />
-			<div class="flex flex-wrap items-end justify-between gap-4">
-				<p class="text-muted">
-					<span class="font-medium text-fg">@{gh.user}</span>'s proof of work, built fresh on every deploy.
-				</p>
-				<a
-					href={`https://github.com/${gh.user}`}
-					target="_blank"
-					rel="noopener"
-					class="group inline-flex items-center gap-1.5 text-sm font-medium"
-				>
-					<Icon name="github" size={16} /> View profile
-					<Icon name="arrow-up-right" size={14} class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-				</a>
-			</div>
+			<SectionHeading icon="github" title="GitHub activity" id="github">
+				<div class="flex flex-col items-end gap-1">
+					{gh.users.map((u) => (
+						<a
+							href={`https://github.com/${u}`}
+							target="_blank"
+							rel="noopener"
+							class="group inline-flex items-center gap-1 text-sm font-medium"
+							aria-label={gh.users.length > 1 ? `${u} on GitHub` : 'View GitHub profile'}
+						>
+							{gh.users.length > 1 ? u : 'View profile'}
+							<Icon name="arrow-up-right" size={14} class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+						</a>
+					))}
+				</div>
+			</SectionHeading>
+			<p class="-mt-4 text-fg">
+				{gh.users.map((u, i) => (
+					<>
+						{i > 0 && <span class="text-muted"> + </span>}
+						<span class="font-semibold">{u}</span>
+					</>
+				))}
+				<span class="text-muted">'s proof of progress</span>
+			</p>
 
-			<dl class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
-				{stats.map((s) => (
-					<div class="bg-card p-5">
-						<dt class="text-xs text-muted">{s.label}</dt>
-						<dd class="mt-1 font-sans text-3xl font-semibold tabular-nums">
+			<dl class="mt-8 grid grid-cols-2 gap-y-6 sm:grid-cols-4">
+				{stats.map((s, i) => (
+					<div
+						class:list={[
+							'py-1',
+							i === 0 && 'pl-0',
+							i % 2 === 1 && 'border-l border-line pl-4',
+							i === 2 && 'pl-0 sm:border-l sm:border-line sm:pl-4',
+						]}
+					>
+						<dt class="text-sm text-muted">{s.label}</dt>
+						<dd class="mt-2 text-3xl font-semibold tabular-nums">
 							{s.value}
-							<span class="ml-1 font-sans text-xs font-normal text-muted">{s.hint}</span>
+							{s.hint && <span class="ml-1 text-xs font-normal text-muted">{s.hint}</span>}
 						</dd>
 					</div>
 				))}
 			</dl>
 
-			<div class="gh-scroll mt-6 overflow-x-auto pb-2" data-gh-scroll>
-				<div class="gh-cal min-w-[640px]" aria-hidden="true">
-					<div class="gh-months" style={`grid-template-columns: repeat(${weeks.length}, minmax(0, 1fr))`}>
+			<div class="mt-8 overflow-x-auto pb-2" data-hm-scroll>
+				<div class="min-w-[680px]" data-hm="blue" aria-hidden="true">
+					<div class="hm-months" style={`grid-template-columns: repeat(${weeks.length}, minmax(0, 1fr))`}>
 						{months.map((m) => (
 							<span style={`grid-column: ${m.col + 1}`}>{m.label}</span>
 						))}
 					</div>
-					<div class="gh-grid" style={`grid-template-columns: repeat(${weeks.length}, minmax(0, 1fr))`} data-gh-grid>
-						{weeks.map((w) =>
+					<div class="hm-grid" style={`grid-template-columns: repeat(${weeks.length}, minmax(0, 1fr))`} data-hm-grid>
+						{weeks.map((w, col) =>
 							Array.from({ length: 7 }, (_, row) => {
 								const d = w[row];
-								if (!d) return <span class="gh-cell is-empty" />;
-								const tip = `${d.count === 0 ? 'No' : d.count} contribution${d.count === 1 ? '' : 's'} on ${fmt(d.date, { month: 'short', day: 'numeric', year: 'numeric' })}${d.newRepos.length ? ` · created ${d.newRepos.join(', ')}` : ''}`;
+								if (!d) return <span class="hm-cell is-empty" />;
+								const tip = `${fmtDate(d.date, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB')}: ${d.count === 0 ? 'No' : d.count} contribution${d.count === 1 ? '' : 's'}${d.newRepos.length ? ` · created ${d.newRepos.join(', ')}` : ''}`;
+								const isNew = d.newRepos.length > 0;
 								return (
 									<span
-										class:list={['gh-cell', d.newRepos.length > 0 && 'is-new']}
+										class:list={['hm-cell', isNew && 'is-bare']}
 										data-level={d.level}
 										data-tip={tip}
-									/>
+										style={`--col:${col}`}
+									>
+										{isNew ? emojiFor(d.date) : d.count > 0 ? Math.min(d.count, 99) : ''}
+									</span>
 								);
 							}),
 						)}
@@ -95,17 +107,15 @@ const stats = gh
 				</div>
 			</div>
 
-			<div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+			<div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted" aria-hidden="true">
 				<span class="flex items-center gap-1.5">
-					<span class="gh-cell is-new inline-block size-2.5" data-level="0" aria-hidden="true" /> New repo
-				</span>
-				<span class="flex items-center gap-1" aria-hidden="true">
 					Less
 					{[0, 1, 2, 3, 4].map((l) => (
-						<span class="gh-cell inline-block size-2.5" data-level={l} />
+						<span class="hm-cell hm-key" data-hm="blue" data-level={l} />
 					))}
 					More
 				</span>
+				<span class="flex items-center gap-1">💥 New repo</span>
 			</div>
 			<p class="sr-only">
 				{gh.total} contributions in the last year across {gh.activeDays} active days. Longest streak {gh.longestStreak} days.
@@ -114,79 +124,7 @@ const stats = gh
 	)
 }
 
-<div id="gh-tip" class="pointer-events-none fixed top-0 left-0 z-40 hidden rounded-md bg-fg px-2 py-1 font-mono text-[11px] whitespace-nowrap text-bg shadow-lg" aria-hidden="true"></div>
-
-<style>
-	.gh-months,
-	.gh-grid {
-		display: grid;
-		column-gap: 3px;
-	}
-	.gh-months {
-		margin-bottom: 6px;
-		font: 10px/1 var(--font-mono);
-		color: var(--muted);
-	}
-	.gh-months span {
-		white-space: nowrap;
-	}
-	.gh-grid {
-		grid-template-rows: repeat(7, auto);
-		grid-auto-flow: column;
-		row-gap: 3px;
-	}
-	.gh-cell {
-		aspect-ratio: 1;
-		border-radius: 9999px;
-		background: var(--line);
-		transition: transform 120ms;
-	}
-	.gh-cell.is-empty {
-		background: transparent;
-	}
-	.gh-cell[data-level='1'] {
-		background: color-mix(in oklab, var(--accent) 30%, var(--line));
-	}
-	.gh-cell[data-level='2'] {
-		background: color-mix(in oklab, var(--accent) 55%, var(--line));
-	}
-	.gh-cell[data-level='3'] {
-		background: color-mix(in oklab, var(--accent) 80%, var(--line));
-	}
-	.gh-cell[data-level='4'] {
-		background: var(--accent);
-	}
-	.gh-cell.is-new {
-		box-shadow: 0 0 0 1.5px var(--fg);
-	}
-	.gh-grid .gh-cell[data-tip]:hover {
-		transform: scale(1.35);
-	}
-</style>
-
 <script>
-	function initGitHub() {
-		const grid = document.querySelector<HTMLElement>('[data-gh-grid]');
-		const tip = document.getElementById('gh-tip');
-		const scroller = document.querySelector<HTMLElement>('[data-gh-scroll]');
-		if (!grid || !tip || grid.dataset.bound) return;
-		grid.dataset.bound = '1';
-
-		// On narrow screens, start scrolled to the most recent weeks.
-		if (scroller) scroller.scrollLeft = scroller.scrollWidth;
-
-		grid.addEventListener('mouseover', (e) => {
-			const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
-			if (!cell) return;
-			tip.textContent = cell.dataset.tip!;
-			tip.classList.remove('hidden');
-			const r = cell.getBoundingClientRect();
-			const w = tip.offsetWidth;
-			const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
-			tip.style.transform = `translate(${x}px, ${r.top - tip.offsetHeight - 8}px)`;
-		});
-		grid.addEventListener('mouseleave', () => tip.classList.add('hidden'));
-		addEventListener('scroll', () => tip.classList.add('hidden'), { passive: true });
-	}
-	document.addEventListener('astro:page-load', initGitHub);
+	import { initHeatmaps } from '../lib/heatmap-client';
+	document.addEventListener('astro:page-load', initHeatmaps);
 </script>

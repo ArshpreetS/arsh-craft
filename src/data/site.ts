@@ -5,6 +5,8 @@ export const site = {
 	name: 'Arshpreet Singh',
 	shortName: 'Arshpreet',
 	handle: 'ArshpreetS',
+	// GitHub heatmap: contributions from all these accounts are added together (first = main).
+	githubAccounts: ['ArshpreetS', 'SArshpreetAI'],
 	// Hero visuals. Leave empty to use the built-in abstract banner and the initials avatar.
 	// Drop files in public/ and set e.g. banner: '/banner.jpg', avatar: '/avatar.jpg'.
 	banner: '/banner.gif',

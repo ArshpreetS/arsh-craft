@@ -6,7 +6,7 @@
 export type Day = { date: string; level: 0 | 1 | 2 | 3 | 4; count: number; newRepos: string[] };
 
 export type GitHubActivity = {
-	user: string;
+	users: string[];
 	days: Day[];
 	total: number;
 	activeDays: number;
@@ -63,37 +63,72 @@ function streaks(days: Day[]) {
 	return { longest, current };
 }
 
+// Shade like GitHub: 0 = none, 1-4 = quarters of the busiest day. Needed after merging,
+// because each account's own levels are relative to that account alone.
+function levelFor(count: number, max: number): Day['level'] {
+	if (count === 0 || max === 0) return 0;
+	return Math.min(4, Math.max(1, Math.ceil((count / max) * 4))) as Day['level'];
+}
+
+async function fetchAccount(user: string) {
+	const [html, profile, repos] = await Promise.all([
+		get(`https://github.com/users/${user}/contributions`) as Promise<string>,
+		get(`https://api.github.com/users/${user}`, true).catch(() => null),
+		get(`https://api.github.com/users/${user}/repos?per_page=100&type=owner`, true).catch(() => []),
+	]);
+	const days = parseCalendar(html);
+	if (days.length === 0) throw new Error(`${user}: no calendar cells found (markup changed?)`);
+	return { user, days, profile, repos: repos as { name: string; fork: boolean; created_at: string }[] };
+}
+
 let cached: Promise<GitHubActivity | null> | undefined;
 
-export function getGitHubActivity(user: string): Promise<GitHubActivity | null> {
+/** One or more accounts; their daily counts are added together into one calendar. */
+export function getGitHubActivity(users: string[]): Promise<GitHubActivity | null> {
 	cached ??= (async () => {
 		try {
-			const [html, profile, repos] = await Promise.all([
-				get(`https://github.com/users/${user}/contributions`) as Promise<string>,
-				get(`https://api.github.com/users/${user}`, true).catch(() => null),
-				get(`https://api.github.com/users/${user}/repos?per_page=100&type=owner`, true).catch(() => []),
-			]);
-			const days = parseCalendar(html);
-			if (days.length === 0) throw new Error('no calendar cells found (markup changed?)');
+			// The first (main) account must load; extra accounts are skipped if they fail.
+			const [main, ...extra] = users;
+			const accounts = [
+				await fetchAccount(main),
+				...(await Promise.all(
+					extra.map((u) =>
+						fetchAccount(u).catch((err) => {
+							console.warn(`[github] skipping ${u}: ${(err as Error).message}`);
+							return null;
+						}),
+					),
+				)),
+			].filter((a) => a !== null);
 
+			// The main account's calendar sets the date range; others add their counts onto it.
+			const days = accounts[0].days.map((d) => ({ ...d, newRepos: [] as string[] }));
 			const byDate = new Map(days.map((d) => [d.date, d]));
-			for (const r of repos as { name: string; fork: boolean; created_at: string }[]) {
+			for (const a of accounts.slice(1)) for (const d of a.days) {
+				const t = byDate.get(d.date);
+				if (t) t.count += d.count;
+			}
+			for (const a of accounts) for (const r of a.repos) {
 				if (!r.fork) byDate.get(r.created_at.slice(0, 10))?.newRepos.push(r.name);
 			}
+			const max = Math.max(0, ...days.map((d) => d.count));
+			for (const d of days) d.level = levelFor(d.count, max);
 
 			const active = days.filter((d) => d.count > 0);
 			const busiest = active.reduce<Day | null>((b, d) => (!b || d.count > b.count ? d : b), null);
 			const { longest, current } = streaks(days);
+			const sum = (k: 'public_repos' | 'followers') =>
+				accounts.some((a) => a.profile) ? accounts.reduce((n, a) => n + (a.profile?.[k] ?? 0), 0) : null;
 			return {
-				user,
+				users: accounts.map((a) => a.user),
 				days,
 				total: days.reduce((s, d) => s + d.count, 0),
 				activeDays: active.length,
 				longestStreak: longest,
 				currentStreak: current,
 				busiest: busiest && { date: busiest.date, count: busiest.count },
-				publicRepos: profile?.public_repos ?? null,
-				followers: profile?.followers ?? null,
+				publicRepos: sum('public_repos'),
+				followers: sum('followers'),
 			};
 		} catch (err) {
 			console.warn(`[github] activity unavailable, hiding section: ${(err as Error).message}`);
