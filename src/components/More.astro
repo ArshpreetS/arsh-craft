@@ -18,6 +18,7 @@ import { more, quote } from '../data/site';
 					</div>
 				</>
 			)}
+			{g.items.length > 0 && (
 			<ul class="space-y-3">
 				{g.items.map((m) => (
 					<li>
@@ -38,6 +39,7 @@ import { more, quote } from '../data/site';
 					</li>
 				))}
 			</ul>
+			)}
 		</section>
 	))
 }

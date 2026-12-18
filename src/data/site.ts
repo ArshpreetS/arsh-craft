@@ -172,13 +172,6 @@ export const books: Book[] = [
 	{ title: 'Evil Under the Sun', author: 'Agatha Christie', year: 1941, cover: 'evil-under-the-sun.jpg', spine: '#e8a317', ink: '#1d1d1b', href: 'https://openlibrary.org/works/OL472049W' },
 ];
 
-// /shelf page: books, movies and shows that stuck with you. TODO: fill in.
-export type ShelfItem = { title: string; by?: string; note?: string; href?: string };
-export const shelf: { group: string; items: ShelfItem[] }[] = [
-	{ group: 'Books', items: [] },
-	{ group: 'Movies & shows', items: [] },
-];
-
 // Testimonials. The section is hidden while this list is empty.
 // Only add real quotes from real people, with a link to where they said it.
 export type Testimonial = { quote: string; name: string; role?: string; href?: string };
@@ -195,10 +188,8 @@ export const more: { group: string; icon: IconName; items: { title: string; desc
 	{
 		group: 'Personal',
 		icon: 'user',
-		items: [
-			{ title: 'Books', description: 'A shelf of Agatha Christie mysteries.', href: '/shelf' },
-			{ title: 'Movies & shows', description: 'Stories I keep coming back to.', href: '/shelf' },
-		],
+		// The bookshelf and Strava heatmap render here directly, so no link cards are needed.
+		items: [],
 	},
 ];
 
@@ -226,7 +217,6 @@ export const footerLinks: { label: string; href: string }[] = [
 	{ label: 'Projects', href: '/projects' },
 	{ label: 'Blog', href: '/blog' },
 	{ label: 'Uses', href: '/uses' },
-	{ label: 'Shelf', href: '/shelf' },
 	{ label: 'Resume', href: site.resume },
 	{ label: 'RSS', href: '/rss.xml' },
 ];
