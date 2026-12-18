@@ -62,17 +62,41 @@ const H = `h${headingLevel}` as 'h2' | 'h3';
 </div>
 
 <style>
-	/* Always-dark "billboard", in both site themes. */
+	/* Billboard colours follow the site theme: light by default, dark under .dark. */
 	.ib {
+		--ib-bg: #fcfaf7;
+		--ib-fg: #18181b;
+		--ib-muted: #57534e;
+		--ib-line: rgb(0 0 0 / 0.1);
+		--ib-surface: rgb(0 0 0 / 0.025);
+		--ib-accent: #c2410c;
+		--ib-glow: rgb(234 88 12 / 0.08);
+		--ib-ok: #047857;
+		--ib-ok-bg: rgb(16 185 129 / 0.1);
+		--ib-ok-line: rgb(16 185 129 / 0.35);
+		--ib-dot: #10b981;
+		--ib-err: #b91c1c;
+		--ib-btn-fg: #fafaf9;
+		background:
+			radial-gradient(120% 80% at 100% 0%, var(--ib-glow), transparent 60%),
+			var(--ib-bg);
+		color: var(--ib-fg);
+		border: 1px solid var(--ib-line);
+	}
+	:global(.dark) .ib {
 		--ib-bg: #111113;
 		--ib-fg: #f4f4f5;
 		--ib-muted: #a1a1aa;
 		--ib-line: rgb(255 255 255 / 0.1);
-		background:
-			radial-gradient(120% 80% at 100% 0%, rgb(234 88 12 / 0.12), transparent 60%),
-			var(--ib-bg);
-		color: var(--ib-fg);
-		border: 1px solid var(--ib-line);
+		--ib-surface: rgb(255 255 255 / 0.04);
+		--ib-accent: #fb923c;
+		--ib-glow: rgb(234 88 12 / 0.12);
+		--ib-ok: #6ee7b7;
+		--ib-ok-bg: rgb(16 185 129 / 0.12);
+		--ib-ok-line: rgb(16 185 129 / 0.3);
+		--ib-dot: #34d399;
+		--ib-err: #fca5a5;
+		--ib-btn-fg: #111113;
 	}
 	.ib-muted {
 		color: var(--ib-muted);
@@ -81,32 +105,36 @@ const H = `h${headingLevel}` as 'h2' | 'h3';
 		border-color: var(--ib-line);
 	}
 	.ib-pill {
-		color: #6ee7b7;
-		background: rgb(16 185 129 / 0.12);
-		border: 1px solid rgb(16 185 129 / 0.3);
+		color: var(--ib-ok);
+		background: var(--ib-ok-bg);
+		border: 1px solid var(--ib-ok-line);
 	}
 	.ib-dot {
-		background: #34d399;
+		background: var(--ib-dot);
 		animation: ib-pulse 1.6s ease-in-out infinite;
 	}
 	.ib-input {
-		background: rgb(255 255 255 / 0.04);
+		background: var(--ib-surface);
 		border: 1px solid var(--ib-line);
 		transition: border-color 0.2s;
 	}
 	.ib-input:focus-within {
-		border-color: #fb923c;
+		border-color: var(--ib-accent);
 	}
 	.ib-prompt {
-		color: #fb923c;
+		color: var(--ib-accent);
 	}
 	.ib-btn {
 		background: var(--ib-fg);
-		color: #111113;
-		transition: background 0.2s, transform 0.2s;
+		color: var(--ib-btn-fg);
+		transition: background 0.2s, color 0.2s, transform 0.2s;
 	}
 	.ib-btn:hover:not(:disabled) {
-		background: #fb923c;
+		background: var(--ib-accent);
+		color: #fff;
+	}
+	:global(.dark) .ib-btn:hover:not(:disabled) {
+		color: #111113;
 	}
 	.ib-btn:active:not(:disabled) {
 		transform: translateY(1px);
@@ -116,12 +144,12 @@ const H = `h${headingLevel}` as 'h2' | 'h3';
 		cursor: not-allowed;
 	}
 	.ib-card {
-		background: rgb(255 255 255 / 0.04);
+		background: var(--ib-surface);
 		border: 1px solid var(--ib-line);
 	}
 	.ib-card.is-new {
 		animation: ib-pin 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3);
-		border-color: rgb(251 146 60 / 0.6);
+		border-color: var(--ib-accent);
 	}
 	.ib-open {
 		border-style: dashed;
@@ -134,10 +162,10 @@ const H = `h${headingLevel}` as 'h2' | 'h3';
 		color: var(--ib-fg);
 	}
 	.ib-status-err {
-		color: #fca5a5;
+		color: var(--ib-err);
 	}
 	.ib-status-ok {
-		color: #6ee7b7;
+		color: var(--ib-ok);
 	}
 	@keyframes ib-pulse {
 		50% {
