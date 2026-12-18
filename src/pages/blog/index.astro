@@ -28,7 +28,7 @@ const posts = await getPosts();
 	<div class="mt-12">
 		{
 			posts.length > 0 ? (
-				<PostList posts={posts} />
+				<PostList posts={posts} filter headingLevel="h2" />
 			) : (
 				<div class="rounded-2xl border border-dashed border-line p-10 text-center">
 					<p class="font-sans text-xl font-semibold">First post is in the oven.</p>

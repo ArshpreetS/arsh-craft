@@ -1,41 +1,178 @@
 ---
+// Blog posts as a grid of cards. Posts with a `cover` show it; the rest get a
+// generated cover (a gradient picked from the title, with the first tag on it).
+// With `filter`, tag chips above the grid let readers narrow the list (no-JS: all shown).
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { formatDate, readingTime, type Post } from '../lib/blog';
 
 interface Props {
 	posts: Post[];
+	filter?: boolean;
+	/** Heading level for card titles: h2 on /blog (under its h1), h3 under a section h2. */
+	headingLevel?: 'h2' | 'h3';
 }
-const { posts } = Astro.props;
+const { posts, filter = false, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+
+// Warm and cool pairs that read on both themes. Picked per title so a post keeps its colour.
+const palettes = [
+	['#fb923c', '#c2410c'],
+	['#60a5fa', '#1d4ed8'],
+	['#a78bfa', '#6d28d9'],
+	['#34d399', '#047857'],
+	['#f472b6', '#be185d'],
+	['#facc15', '#b45309'],
+];
+const pick = (s: string) => {
+	let h = 0;
+	for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+	return palettes[h % palettes.length];
+};
+
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+const showFilter = filter && tags.length > 1;
 ---
 
-<ul class="posts space-y-10">
+{
+	showFilter && (
+		<div class="post-filter mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter posts by tag">
+			<button type="button" class="chip" data-tag="" aria-pressed="true">All</button>
+			{tags.map((t) => (
+				<button type="button" class="chip" data-tag={t} aria-pressed="false">#{t}</button>
+			))}
+		</div>
+	)
+}
+
+<ul class="post-grid grid gap-6 sm:grid-cols-2">
 	{
-		posts.map((post) => (
-			<li>
-				<a href={`/blog/${post.id}`} class="post group grid gap-x-8 sm:grid-cols-[1fr_auto] sm:items-center">
-					<span>
-						<span class="block font-display text-3xl italic transition-colors group-hover:text-accent-ink">
-							{post.data.draft && (
-								<span class="mr-2 rounded bg-accent/15 px-1.5 py-0.5 align-middle font-mono text-[10px] font-medium text-accent-ink not-italic">
+		posts.map((post) => {
+			const { title, description, date, tags: ptags, draft, cover, coverAlt } = post.data;
+			const [c1, c2] = pick(title);
+			return (
+				<li class:list={['post-card-item', posts.length === 1 && 'sm:col-span-2']} data-tags={ptags.join(' ')}>
+					<a
+						href={`/blog/${post.id}`}
+						class="post-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card transition duration-300 hover:-translate-y-1 hover:border-fg/25 hover:shadow-[0_18px_40px_-24px_rgb(0_0_0/0.35)]"
+					>
+						<div class="relative aspect-[16/9] overflow-hidden border-b border-line">
+							{cover ? (
+								<Image
+									src={cover}
+									alt={coverAlt ?? ''}
+									widths={[480, 720, 960]}
+									sizes="(min-width: 640px) 360px, 100vw"
+									class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+								/>
+							) : (
+								<div
+									class="gen-cover h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
+									style={`--c1:${c1};--c2:${c2}`}
+									aria-hidden="true"
+								>
+									<span class="absolute top-3 right-4 font-display text-7xl leading-none text-white/25 italic sm:text-8xl">
+										{title.trim()[0]}
+									</span>
+									{ptags[0] && (
+										<span class="absolute bottom-3 left-4 rounded-full bg-black/40 px-2.5 py-0.5 font-mono text-xs text-white backdrop-blur-sm">
+											#{ptags[0]}
+										</span>
+									)}
+								</div>
+							)}
+							{draft && (
+								<span class="absolute top-3 left-3 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white">
 									DRAFT
 								</span>
 							)}
-							{post.data.title}
-						</span>
-						<span class="mt-3 block text-muted">{post.data.description}</span>
-						<span class="mt-2 flex items-center gap-2 text-sm text-muted">
-							<Icon name="calendar" size={15} />
-							<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-							<span aria-hidden="true">·</span>
-							{readingTime(post)}
-						</span>
-					</span>
-					<span class="mt-3 inline-flex items-center gap-1.5 text-sm whitespace-nowrap text-muted transition-colors group-hover:text-fg sm:mt-0">
-						Read more
-						<Icon name="arrow-right" size={15} class="transition-transform group-hover:translate-x-1" />
-					</span>
-				</a>
-			</li>
-		))
+						</div>
+						<div class="flex flex-1 flex-col p-5">
+							<p class="flex items-center gap-2 font-mono text-xs text-muted">
+								<time datetime={date.toISOString()}>{formatDate(date)}</time>
+								<span aria-hidden="true">·</span>
+								{readingTime(post)}
+							</p>
+							<Heading class="mt-2 font-display text-2xl leading-tight text-balance italic transition-colors group-hover:text-accent-ink">
+								{title}
+							</Heading>
+							<p class="mt-2 line-clamp-2 text-muted">{description}</p>
+							<div class="mt-auto flex items-end justify-between gap-3 pt-5">
+								<ul class="flex flex-wrap gap-1.5" aria-label="Tags">
+									{ptags.slice(0, 3).map((t) => (
+										<li class="rounded-full border border-line bg-bg px-2 py-0.5 font-mono text-[11px] text-muted">#{t}</li>
+									))}
+								</ul>
+								<span class="inline-flex shrink-0 items-center gap-1 text-sm text-muted transition-colors group-hover:text-fg">
+									Read
+									<Icon name="arrow-right" size={15} class="transition-transform group-hover:translate-x-1" />
+								</span>
+							</div>
+						</div>
+					</a>
+				</li>
+			);
+		})
 	}
 </ul>
+{showFilter && <p class="post-empty mt-6 hidden text-center text-muted">No posts with that tag yet.</p>}
+
+<style>
+	.gen-cover {
+		position: relative;
+		background:
+			radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.22) 1px, transparent 0) 0 0 / 14px 14px,
+			linear-gradient(135deg, var(--c1), var(--c2));
+	}
+	.chip {
+		border-radius: 9999px;
+		border: 1px solid var(--line);
+		background: var(--card);
+		padding: 0.25rem 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--muted);
+		cursor: pointer;
+		transition: color 0.2s, border-color 0.2s, background 0.2s;
+	}
+	.chip:hover {
+		color: var(--fg);
+	}
+	.chip[aria-pressed='true'] {
+		background: var(--fg);
+		border-color: var(--fg);
+		color: var(--bg);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.post-card,
+		.post-card * {
+			transition: none !important;
+			transform: none !important;
+		}
+	}
+</style>
+
+<script>
+	function initFilter() {
+		const bar = document.querySelector<HTMLElement>('.post-filter');
+		if (!bar || bar.dataset.ready) return;
+		bar.dataset.ready = '1';
+		const items = [...document.querySelectorAll<HTMLElement>('.post-card-item')];
+		const empty = document.querySelector<HTMLElement>('.post-empty');
+		bar.addEventListener('click', (e) => {
+			const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+			if (!btn) return;
+			const tag = btn.dataset.tag ?? '';
+			bar.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === btn)));
+			let shown = 0;
+			for (const li of items) {
+				const ok = !tag || (li.dataset.tags ?? '').split(' ').includes(tag);
+				li.hidden = !ok;
+				if (ok) shown++;
+			}
+			empty?.classList.toggle('hidden', shown > 0);
+		});
+	}
+	initFilter();
+	document.addEventListener('astro:page-load', initFilter);
+</script>

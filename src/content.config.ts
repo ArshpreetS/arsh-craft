@@ -22,15 +22,20 @@ const projects = defineCollection({
 
 const blog = defineCollection({
 	loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
-	schema: z.object({
-		title: z.string(),
-		description: z.string(),
-		date: z.coerce.date(),
-		updated: z.coerce.date().optional(),
-		tags: z.array(z.string()).default([]),
-		// Drafts show in `npm run dev` only, never in production builds.
-		draft: z.boolean().default(false),
-	}),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			description: z.string(),
+			date: z.coerce.date(),
+			updated: z.coerce.date().optional(),
+			tags: z.array(z.string()).default([]),
+			// Optional cover for the blog cards, path relative to the post, e.g. ./cover.jpg.
+			// Without one, the card gets a generated colour cover.
+			cover: image().optional(),
+			coverAlt: z.string().optional(),
+			// Drafts show in `npm run dev` only, never in production builds.
+			draft: z.boolean().default(false),
+		}),
 });
 
 export const collections = { projects, blog };
